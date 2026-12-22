@@ -1,10 +1,12 @@
-name: Build and Push Ugreen Zabbix Agent 2 to GHCR
+name: Build and Push UGREEN Zabbix Agent 2 to GHCR and Docker Hub
 
 on:
   push:
     branches:
       - main
-      - master
+  schedule:
+    # Weekly rebuild to pick up upstream Zabbix patch releases and Alpine updates
+    - cron: "0 4 * * 1"
   workflow_dispatch:
 
 jobs:
@@ -13,35 +15,86 @@ jobs:
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        zbx_branch:
+          - "6.0"
+          - "7.0"
+          - "7.4"
+          - "8.0"
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
-      - name: Lowercase repository owner name for GHCR
-        id: repo
-        run: echo "owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_OUTPUT
+      - name: Check optional Docker Hub credentials
+        id: dh
+        env:
+          DH_USER: ${{ vars.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "${DH_USER}" ] && [ -n "${DH_TOKEN}" ]; then
+            echo "enabled=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "enabled=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Compute image tags
+        id: meta
+        env:
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ matrix.zbx_branch }}
+          DH_ENABLED: ${{ steps.dh.outputs.enabled }}
+          DH_USER: ${{ vars.DOCKERHUB_USERNAME }}
+        run: |
+          owner="$(echo "${OWNER}" | tr '[:upper:]' '[:lower:]')"
+          ghcr_base="ghcr.io/${owner}/zabbix-ugreen-nas"
+          {
+            echo "tags<<EOF"
+            echo "${ghcr_base}:${BRANCH}"
+            if [ "${BRANCH}" = "8.0" ]; then
+              echo "${ghcr_base}:latest"
+            fi
+            if [ "${DH_ENABLED}" = "true" ]; then
+              dh_base="${DH_USER,,}/zabbix-ugreen-nas"
+              echo "${dh_base}:${BRANCH}"
+              if [ "${BRANCH}" = "8.0" ]; then
+                echo "${dh_base}:latest"
+              fi
+            fi
+            echo "EOF"
+          } >> "${GITHUB_OUTPUT}"
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Multi-Arch Docker image (amd64 + arm64)
-        uses: docker/build-push-action@v5
+      - name: Log in to Docker Hub (optional mirror)
+        if: steps.dh.outputs.enabled == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push multi-arch image (${{ matrix.zbx_branch }})
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: |
-            ghcr.io/${{ steps.repo.outputs.owner }}/zabbix-ugreen-nas:latest
-            ghcr.io/${{ steps.repo.outputs.owner }}/zabbix-ugreen-nas:7.0
+          build-args: |
+            ZBX_BRANCH=${{ matrix.zbx_branch }}
+          tags: ${{ steps.meta.outputs.tags }}
+          cache-from: type=gha,scope=zbx-${{ matrix.zbx_branch }}
+          cache-to: type=gha,mode=max,scope=zbx-${{ matrix.zbx_branch }}

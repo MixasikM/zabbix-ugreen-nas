@@ -1,7 +1,15 @@
 services:
   zabbix-agent2:
-    image: ghcr.io/mixasikm/zabbix-ugreen-nas:latest
+    # Match the tag to your Zabbix Server major version (Agent 2 must not be newer than Server):
+    #   :8.0 (or :latest) -> Zabbix 8.0 LTS
+    #   :7.4              -> Zabbix 7.4
+    #   :7.0              -> Zabbix 7.0 LTS
+    #   :6.0              -> Zabbix 6.0 LTS (EOL 2027-02-28)
+    image: ghcr.io/mixasikm/zabbix-ugreen-nas:8.0
     container_name: zabbix-agent2
+    # Default root + privileged ensures full DMI, SMART, mdadm, Btrfs, and docker.sock access on UGOS Pro.
+    # For minimal permissions (if only Docker + basic metrics are needed), remove `user`/`privileged`
+    # and add `group_add: ["<docker_gid>"]` (run `getent group docker` on the NAS host).
     user: "0:0"
     restart: always
     network_mode: host
@@ -14,17 +22,27 @@ services:
       - /dev:/dev:ro
       - /etc/os-release:/host/etc/os-release:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      # Optional local volume mount for testing ugos.conf directly on host:
-      # - ./ugos.conf:/etc/zabbix/zabbix_agent2.d/plugins.d/ugos.conf:ro
+      # Optional: mount UGOS storage volumes read-only to enable Btrfs device stats discovery/checks
+      # - /volume1:/host/volume1:ro
+      # - /volume2:/host/volume2:ro
+      # Optional: mount host NUT config so ugos.ups.discovery knows UPS units exist
+      # - /etc/nut:/host/etc/nut:ro
+      # Optional: test local ugos.conf overrides without rebuilding the image
+      # - ./zabbix_agent2.d/ugos.conf:/etc/zabbix/zabbix_agent2.d/plugins.d/ugos.conf:ro
+      # NEVER mount /var/run/dbus or /run/dbus on UGOS Pro (breaks app_serv.service and desktop icons).
     environment:
-      ZBX_PASSIVESERVERS: "zabbix.example.com,192.168.1.X" # Allowed servers/proxies for incoming passive checks
-      ZBX_ACTIVESERVERS: "zabbix.example.com"              # Target server/proxy for outgoing active checks
-      ZBX_HOSTNAME: "Ugreen-NAS"                           # Hostname registered in Zabbix Frontend
-      ZBX_LISTENPORT: 10055                                # Agent Listen Port (prevents conflict with Zabbix Proxy)
-      ZBX_TIMEOUT: 20                                      # Extended timeout for S.M.A.R.T. and WAN checks
+      # Primary Zabbix Server/Proxy used for BOTH passive and active checks.
+      # If you want separate passive and active lists only, set ZBX_SERVER_HOST: "" so the
+      # official entrypoint does not prepend the default "zabbix-server" hostname.
+      ZBX_SERVER_HOST: "zabbix.example.com"
+      # ZBX_PASSIVESERVERS: "192.168.1.10"      # Extra IPs/FQDNs allowed for incoming passive checks
+      # ZBX_ACTIVESERVERS: "zabbix.example.com" # Extra targets for outgoing active checks
+      ZBX_HOSTNAME: "Ugreen-NAS"                # Exact Host name registered in Zabbix Frontend
+      ZBX_LISTENPORT: 10055                     # Avoids port 10050 conflicts with Zabbix Proxy/host agent
+      ZBX_TIMEOUT: 20                           # Extended timeout for S.M.A.R.T. and WAN checks
 
-      # --- Optional PSK Encryption ---
-      # ZBX_TLSCONNECT: "psk"                              # Encryption for outbound active checks
-      # ZBX_TLSACCEPT: "psk"                               # Encryption for inbound passive checks
-      # ZBX_TLSPSKIDENTITY: "PSK_Ugreen_NAS"               # PSK Identity Name registered in Zabbix Frontend
-      # ZBX_TLSPSKVALUE: "4210555551184425b819e3a513d6c0f64210555551184425b819e3a513d6c0f6" # 64-character hex key
+      # --- Optional TLS-PSK Encryption ---
+      # ZBX_TLSCONNECT: "psk"                   # Encryption for outbound active checks
+      # ZBX_TLSACCEPT: "psk"                    # Encryption for inbound passive checks
+      # ZBX_TLSPSKIDENTITY: "PSK_Ugreen_NAS"    # PSK Identity registered in Zabbix Frontend
+      # ZBX_TLSPSK: "replace_with_64_char_hex_key"

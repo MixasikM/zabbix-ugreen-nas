@@ -1,513 +1,729 @@
 zabbix_export:
   version: '7.0'
   template_groups:
-    - uuid: 7a5ff5d75c5947408857145009893df1
-      name: Templates/Operating systems
+  - uuid: 7a5ff5d75c5947408857145009893df1
+    name: Templates/Operating systems
   templates:
-    - uuid: 69407985c9114de1986bb1e923ac2b5e
-      template: UGREEN NAS UGOS Pro by Zabbix agent active
-      name: UGREEN NAS UGOS Pro by Zabbix agent active
-      description: Master template (Active Checks) for monitoring UGREEN NAS running UGOS Pro operating system. Includes full automatic host inventory populating OS, Hardware model, Serial Numbers, MAC, IP, Gateway, Vendor, Architecture, and Kernel.
-      groups:
-        - name: Templates/Operating systems
-      templates:
-        - name: Template OS Linux by Zabbix agent active
-        - name: Template App Docker
-      items:
-        - uuid: 234c1b8059a0425c86ec73e1e55158de
-          name: 'UGOS: OS Version'
-          type: ZABBIX_ACTIVE
-          key: ugos.version
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: OS_FULL
-          description: UGOS Pro operating system version.
-        - uuid: 650eb8c1eed44e868388066fd49c2047
-          name: 'UGOS: Hardware Model'
-          type: ZABBIX_ACTIVE
-          key: ugos.model
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: MODEL
-          description: NAS hardware model name.
-        - uuid: 16f4d36e00de4e5ea46d62f19429637d
-          name: 'UGOS: Serial Number'
-          type: ZABBIX_ACTIVE
-          key: ugos.serial
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: SERIALNO_A
-          description: NAS hardware serial number.
-        - uuid: eb38c373a77841608de8f2d5294c34ef
-          name: 'UGOS: MAC Address'
-          type: ZABBIX_ACTIVE
-          key: ugos.mac
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: MACADDRESS_A
-          description: Primary network interface MAC address.
-        - uuid: 08223d10a3fb43789b2b89ac7bb9b625
-          name: 'UGOS: Architecture'
-          type: ZABBIX_ACTIVE
-          key: ugos.arch
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: HARDWARE
-          description: CPU architecture (x86_64 / arm64).
-        - uuid: b37d05ca232245228a596738405a3108
-          name: 'UGOS: Hardware Vendor'
-          type: ZABBIX_ACTIVE
-          key: ugos.vendor
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: VENDOR
-          description: Hardware manufacturer name.
-        - uuid: d8f3efb03a604f7cbb72ac341d0c66e9
-          name: 'UGOS: BIOS Release Date'
-          type: ZABBIX_ACTIVE
-          key: ugos.bios.date
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: DATE_HW_INSTALL
-          description: System BIOS release date.
-        - uuid: 7558a85f175f4fd687b8962e72705631
-          name: 'UGOS: Primary IP Address'
-          type: ZABBIX_ACTIVE
-          key: ugos.ip
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: OOB_IP
-          description: Primary IP address of the NAS.
-        - uuid: ac52da7d9ab14fb082c4ba0554683be4
-          name: 'UGOS: Default Gateway'
-          type: ZABBIX_ACTIVE
-          key: ugos.gateway
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: OOB_ROUTER
-          description: Default network gateway IP.
-        - uuid: eba2376c9e134bc495641778fc8cc171
-          name: 'UGOS: Linux Kernel Release'
-          type: ZABBIX_ACTIVE
-          key: ugos.kernel
-          delay: 1h
-          history: 30d
-          trends: '0'
-          value_type: TEXT
-          inventory_link: OS_SHORT
-          description: Operating system Linux kernel release string.
-        - uuid: 78ea0614851a4ecca8d6173ed7c568ee
-          name: 'UGOS: Motherboard Temperature'
-          type: ZABBIX_ACTIVE
-          key: ugos.board.temp[1]
-          delay: 1m
-          history: 7d
-          value_type: FLOAT
-          units: °C
-          description: System motherboard thermal sensor temperature.
-        - uuid: 0283e650caa44e46a01e6c2be6dc1f0e
-          name: 'UGOS: RAID Degraded Arrays'
-          type: ZABBIX_ACTIVE
-          key: ugos.mdstat.degraded
-          delay: 1m
-          history: 7d
-          value_type: UNSIGNED
-          description: Number of degraded Linux Software RAID arrays.
-        - uuid: 1d5d363b5e174966a9558347fdb06275
-          name: 'UGOS: Btrfs Errors Volume 1'
-          type: ZABBIX_ACTIVE
-          key: ugos.btrfs.errors[1]
-          delay: 5m
-          history: 7d
-          value_type: UNSIGNED
-          description: Number of recorded Btrfs filesystem errors on volume 1.
-      discovery_rules:
-        - uuid: 3a8933a16c3d4792bfb15b9834705e9e
-          name: 'UGOS: RAID Arrays Discovery'
-          type: ZABBIX_ACTIVE
-          key: ugos.mdstat.discovery
-          delay: 1h
-          item_prototypes:
-            - uuid: 74f363a3bee64cf89a2829e5ccb779fd
-              name: 'UGOS: {#VOLNAME} ({#MDNAME} - {#MDLEVEL}) Degraded State'
-              type: ZABBIX_ACTIVE
-              key: 'ugos.mdstat.degraded[{#MDNAME}]'
-              delay: 1m
-              history: 7d
-              value_type: UNSIGNED
-              description: 'Degraded state of {#VOLNAME} ({#MDNAME}). Returns 0 if healthy, 1 if degraded.'
-              trigger_prototypes:
-                - uuid: 6c81f20ce9d04a6fa859c82bb3a5228a
-                  expression: 'last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.mdstat.degraded[{#MDNAME}])>0'
-                  name: 'UGOS: {#VOLNAME} ({#MDNAME} - {#MDLEVEL}) is degraded!'
-                  priority: HIGH
-                  description: 'Software RAID array {#VOLNAME} ({#MDNAME} - {#MDLEVEL}) is degraded!'
-        - uuid: 9e2ed1c476914b1fbd578f24702d0a81
-          name: 'UGOS: Cooling Fans Discovery'
-          type: ZABBIX_ACTIVE
-          key: ugos.fan.discovery
-          delay: 1h
-          item_prototypes:
-            - uuid: ea083bd529884f93a8a57352c06be78a
-              name: 'UGOS: {#FANNAME} Speed'
-              type: ZABBIX_ACTIVE
-              key: 'ugos.fan.speed[{#FANKEY}]'
-              delay: 1m
-              history: 7d
-              value_type: FLOAT
-              units: rpm
-              description: 'Rotation speed of {#FANNAME} in RPM.'
-      dashboards:
-        - uuid: 780abc650bef475f9aeb94398dcdf84c
-          name: 'UGREEN NAS UGOS Pro Task Manager'
-          pages:
-            - name: 'Overview'
-              widgets:
-                - type: item
-                  name: 'Hardware Model'
-                  x: '0'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.model
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '18'
-                - type: item
-                  name: 'UGOS OS Version'
-                  x: '6'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.version
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '18'
-                - type: gauge
-                  name: 'Motherboard Temp'
-                  x: '12'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: 'ugos.board.temp[1]'
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: STRING
-                      name: min
-                      value: '0'
-                    - type: STRING
-                      name: max
-                      value: '100'
-                - type: item
-                  name: 'System Uptime'
-                  x: '18'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: system.uptime
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '18'
-                - type: svggraph
-                  name: 'CPU Utilization %'
-                  x: '0'
-                  y: '3'
-                  width: '24'
-                  height: '5'
-                  fields:
-                    - type: STRING
-                      name: ds.0.items.0
-                      value: 'system.cpu.util*'
-                    - type: STRING
-                      name: ds.0.color
-                      value: 1976D2
-                    - type: INTEGER
-                      name: ds.0.fill
-                      value: '3'
-                    - type: INTEGER
-                      name: ds.0.width
-                      value: '2'
-                - type: problems
-                  name: 'Active System Alerts & Status'
-                  x: '0'
-                  y: '8'
-                  width: '24'
-                  height: '5'
-                  fields:
-                    - type: INTEGER
-                      name: show_lines
-                      value: '10'
-            - name: 'Disks & Storage'
-              widgets:
-                - type: item
-                  name: 'RAID Degraded Arrays'
-                  x: '0'
-                  y: '0'
-                  width: '12'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.mdstat.degraded
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '25'
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
-                - type: item
-                  name: 'Btrfs Errors (Volume 1)'
-                  x: '12'
-                  y: '0'
-                  width: '12'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: 'ugos.btrfs.errors[1]'
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '25'
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
-            - name: 'Docker'
-              widgets:
-                - type: item
-                  name: 'Running Containers'
-                  x: '0'
-                  y: '0'
-                  width: '8'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: docker.containers.running
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '25'
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
-                - type: item
-                  name: 'Stopped Containers'
-                  x: '8'
-                  y: '0'
-                  width: '8'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: docker.containers.stopped
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '25'
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
-                - type: item
-                  name: 'Total Docker Images'
-                  x: '16'
-                  y: '0'
-                  width: '8'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: docker.images.total
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '25'
-                    - type: INTEGER
-                      name: decimal_places
-                      value: '0'
-            - name: 'Network & Traffic'
-              widgets:
-                - type: item
-                  name: 'Primary IP Address'
-                  x: '0'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.ip
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '18'
-                - type: item
-                  name: 'Default Gateway'
-                  x: '6'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.gateway
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '18'
-                - type: item
-                  name: 'MAC Address'
-                  x: '12'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.mac
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '14'
-                - type: item
-                  name: 'Linux Kernel'
-                  x: '18'
-                  y: '0'
-                  width: '6'
-                  height: '3'
-                  fields:
-                    - type: ITEM
-                      name: itemid
-                      value:
-                        key: ugos.kernel
-                        host: 'UGREEN NAS UGOS Pro by Zabbix agent active'
-                    - type: INTEGER
-                      name: show.0
-                      value: '2'
-                    - type: INTEGER
-                      name: value_size
-                      value: '18'
-                - type: svggraph
-                  name: 'Network Interfaces Traffic'
-                  x: '0'
-                  y: '3'
-                  width: '24'
-                  height: '6'
-                  fields:
-                    - type: STRING
-                      name: ds.0.items.0
-                      value: '*Bits received'
-                    - type: STRING
-                      name: ds.0.color
-                      value: 43A047
-                    - type: INTEGER
-                      name: ds.0.fill
-                      value: '3'
-                    - type: STRING
-                      name: ds.1.items.0
-                      value: '*Bits sent'
-                    - type: STRING
-                      name: ds.1.color
-                      value: 1E88E5
-                    - type: INTEGER
-                      name: ds.1.fill
-                      value: '3'
+  - uuid: 69407985c9114de1986bb1e923ac2b5e
+    template: UGREEN NAS UGOS Pro by Zabbix agent active
+    name: UGREEN NAS UGOS Pro by Zabbix agent active
+    description: UGREEN NAS (UGOS Pro) monitoring template using active Zabbix agent 2 checks only. Includes native active Docker metrics, automatic inventory, mdadm RAID, Btrfs volume discovery, hwmon temperatures, fans, NUT UPS discovery, and a 4-tab dashboard.
+    groups:
+    - name: Templates/Operating systems
+    templates:
+    - name: Linux by Zabbix agent active
+    items:
+    - uuid: 234c1b8059a0425c86ec73e1e55158de
+      name: 'UGOS: OS Version'
+      type: ZABBIX_ACTIVE
+      key: ugos.version
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: OS_FULL
+      description: UGOS Pro firmware version (OS_VERSION from /etc/os-release).
+    - uuid: 650eb8c1eed44e868388066fd49c2047
+      name: 'UGOS: Hardware Model'
+      type: ZABBIX_ACTIVE
+      key: ugos.model
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: MODEL
+      description: NAS hardware model name.
+    - uuid: 16f4d36e00de4e5ea46d62f19429637d
+      name: 'UGOS: Serial Number'
+      type: ZABBIX_ACTIVE
+      key: ugos.serial
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: SERIALNO_A
+      description: NAS hardware serial number.
+    - uuid: eb38c373a77841608de8f2d5294c34ef
+      name: 'UGOS: MAC Address'
+      type: ZABBIX_ACTIVE
+      key: ugos.mac
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: MACADDRESS_A
+      description: Primary network interface MAC address.
+    - uuid: 08223d10a3fb43789b2b89ac7bb9b625
+      name: 'UGOS: Architecture'
+      type: ZABBIX_ACTIVE
+      key: ugos.arch
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: HARDWARE
+      description: CPU architecture (x86_64 / arm64).
+    - uuid: b37d05ca232245228a596738405a3108
+      name: 'UGOS: Hardware Vendor'
+      type: ZABBIX_ACTIVE
+      key: ugos.vendor
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: VENDOR
+      description: Hardware manufacturer name.
+    - uuid: d8f3efb03a604f7cbb72ac341d0c66e9
+      name: 'UGOS: BIOS Release Date'
+      type: ZABBIX_ACTIVE
+      key: ugos.bios.date
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: DATE_HW_INSTALL
+      description: System BIOS release date.
+    - uuid: 7558a85f175f4fd687b8962e72705631
+      name: 'UGOS: Primary IP Address'
+      type: ZABBIX_ACTIVE
+      key: ugos.ip
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: OOB_IP
+      description: Primary IP address of the NAS.
+    - uuid: ac52da7d9ab14fb082c4ba0554683be4
+      name: 'UGOS: Default Gateway'
+      type: ZABBIX_ACTIVE
+      key: ugos.gateway
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: OOB_ROUTER
+      description: Default network gateway IP.
+    - uuid: eba2376c9e134bc495641778fc8cc171
+      name: 'UGOS: Linux Kernel Release'
+      type: ZABBIX_ACTIVE
+      key: ugos.kernel
+      delay: 1h
+      history: 30d
+      trends: '0'
+      value_type: TEXT
+      inventory_link: OS_SHORT
+      description: Operating system Linux kernel release string.
+    - uuid: 78ea0614851a4ecca8d6173ed7c568ee
+      name: 'UGOS: System Temperature'
+      type: ZABBIX_ACTIVE
+      key: ugos.board.temp[1]
+      delay: 1m
+      history: 7d
+      value_type: FLOAT
+      units: °C
+      description: Primary system temperature from hwmon (prefers coretemp Package, then spd5118, acpitz, thermal_zone0).
+    - uuid: 0283e650caa44e46a01e6c2be6dc1f0e
+      name: 'UGOS: RAID Degraded Arrays'
+      type: ZABBIX_ACTIVE
+      key: ugos.mdstat.degraded[]
+      delay: 1m
+      history: 7d
+      value_type: UNSIGNED
+      description: Total number of degraded mdadm software RAID arrays (0 = healthy). Fails as Unsupported if /proc/mdstat cannot be read.
+    - uuid: 9d211d402a9e47e99d026bda408377e5
+      name: 'Docker: Ping'
+      type: ZABBIX_ACTIVE
+      key: docker.ping
+      delay: 1m
+      history: 7d
+      value_type: UNSIGNED
+      description: Checks whether the Docker daemon socket responds (1 = up, 0 = down).
+      preprocessing:
+      - type: DISCARD_UNCHANGED_HEARTBEAT
+        parameters:
+        - 10m
+    - uuid: 6162d890a7ad470a8d4b62b03401e4f4
+      name: 'Docker: Get info'
+      type: ZABBIX_ACTIVE
+      key: docker.info
+      delay: 1m
+      history: '0'
+      trends: '0'
+      value_type: TEXT
+      description: Raw JSON payload from Docker daemon /info endpoint (master item).
+    - uuid: c6e357dd4a8e437aac4e681361d2fff7
+      name: 'Docker: Containers running'
+      type: DEPENDENT
+      key: docker.containers.running
+      delay: '0'
+      history: 7d
+      value_type: UNSIGNED
+      description: Total number of running Docker containers.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ContainersRunning
+      master_item:
+        key: docker.info
+    - uuid: 94ab8d1aa54b406b958007d31fd0794c
+      name: 'Docker: Containers stopped'
+      type: DEPENDENT
+      key: docker.containers.stopped
+      delay: '0'
+      history: 7d
+      value_type: UNSIGNED
+      description: Total number of stopped Docker containers.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ContainersStopped
+      master_item:
+        key: docker.info
+    - uuid: e2a34ed16945498e8f47c308232b3bf4
+      name: 'Docker: Containers paused'
+      type: DEPENDENT
+      key: docker.containers.paused
+      delay: '0'
+      history: 7d
+      value_type: UNSIGNED
+      description: Total number of paused Docker containers.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.ContainersPaused
+      master_item:
+        key: docker.info
+    - uuid: f248a2763c804fb4b68ed57f0ba22549
+      name: 'Docker: Containers total'
+      type: DEPENDENT
+      key: docker.containers.total
+      delay: '0'
+      history: 7d
+      value_type: UNSIGNED
+      description: Total number of Docker containers.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.Containers
+      master_item:
+        key: docker.info
+    - uuid: 697f36c9d01c43288ac0897a8077559b
+      name: 'Docker: Images total'
+      type: DEPENDENT
+      key: docker.images.total
+      delay: '0'
+      history: 7d
+      value_type: UNSIGNED
+      description: Total number of Docker images.
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - $.Images
+      master_item:
+        key: docker.info
+    discovery_rules:
+    - uuid: 3a8933a16c3d4792bfb15b9834705e9e
+      name: 'UGOS: RAID Arrays Discovery'
+      type: ZABBIX_ACTIVE
+      key: ugos.mdstat.discovery
+      delay: 1h
+      item_prototypes:
+      - uuid: 74f363a3bee64cf89a2829e5ccb779fd
+        name: 'UGOS: {#VOLNAME} ({#MDNAME} - {#MDLEVEL}) Degraded State'
+        type: ZABBIX_ACTIVE
+        key: ugos.mdstat.degraded[{#MDNAME}]
+        delay: 1m
+        history: 7d
+        value_type: UNSIGNED
+        description: Degraded state of {#VOLNAME} ({#MDNAME}). Returns 0 if healthy, 1 if degraded.
+        trigger_prototypes:
+        - uuid: 6c81f20ce9d04a6fa859c82bb3a5228a
+          expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.mdstat.degraded[{#MDNAME}])>0
+          name: 'UGOS: {#VOLNAME} ({#MDNAME} - {#MDLEVEL}) is degraded'
+          priority: HIGH
+          description: Software RAID array {#VOLNAME} ({#MDNAME} - {#MDLEVEL}) has missing or failed member disks.
+    - uuid: 6878a382532d44c1b3caab5e388af2e1
+      name: 'UGOS: Btrfs Volumes Discovery'
+      type: ZABBIX_ACTIVE
+      key: ugos.btrfs.discovery
+      delay: 1h
+      item_prototypes:
+      - uuid: 3505b54bd87b49da9294feca44871786
+        name: 'UGOS: Btrfs Errors {#BTRFSVOL}'
+        type: ZABBIX_ACTIVE
+        key: ugos.btrfs.errors[{#BTRFSVOL}]
+        delay: 5m
+        history: 7d
+        value_type: UNSIGNED
+        description: Sum of Btrfs device error counters (write/read/flush/corruption/generation) on {#BTRFSVOL}. Requires volume mounted read-only (e.g. /volume1:/host/volume1:ro).
+        trigger_prototypes:
+        - uuid: 40035750af3d4cdaa5b8e0a74f237d7c
+          expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.btrfs.errors[{#BTRFSVOL}])>0
+          name: 'UGOS: Btrfs errors detected on {#BTRFSVOL}'
+          priority: AVERAGE
+          description: Btrfs device stats reported non-zero error counters on {#BTRFSVOL}.
+    - uuid: 9e2ed1c476914b1fbd578f24702d0a81
+      name: 'UGOS: Cooling Fans Discovery'
+      type: ZABBIX_ACTIVE
+      key: ugos.fan.discovery
+      delay: 1h
+      item_prototypes:
+      - uuid: ea083bd529884f93a8a57352c06be78a
+        name: 'UGOS: {#FANNAME} Speed'
+        type: ZABBIX_ACTIVE
+        key: ugos.fan.speed[{#FANKEY}]
+        delay: 1m
+        history: 7d
+        value_type: FLOAT
+        units: rpm
+        description: Rotation speed of {#FANNAME} in RPM.
+    - uuid: 3aaf34e8d1d648138cb53595a289a9ff
+      name: 'UGOS: Hardware Temperatures Discovery'
+      type: ZABBIX_ACTIVE
+      key: ugos.temp.discovery
+      delay: 1h
+      item_prototypes:
+      - uuid: 6edeba4c1a65430aa61d1c134e0dac97
+        name: 'UGOS: Temperature {#SENSORNAME}'
+        type: ZABBIX_ACTIVE
+        key: ugos.board.temp[{#SENSORID}]
+        delay: 1m
+        history: 7d
+        value_type: FLOAT
+        units: °C
+        description: Hardware temperature reported by {#SENSORNAME} ({#CHIP}).
+    - uuid: c299ff10e86b46e49708d23ca7eef64f
+      name: 'UGOS: NUT UPS Discovery'
+      type: ZABBIX_ACTIVE
+      key: ugos.ups.discovery[]
+      delay: 1h
+      item_prototypes:
+      - uuid: 45246bb89f5f4c25ac9691b5cf578ce3
+        name: 'UGOS: UPS Battery Charge {#UPSNAME}'
+        type: ZABBIX_ACTIVE
+        key: ugos.ups.charge[{#UPSNAME}]
+        delay: 1m
+        history: 7d
+        value_type: FLOAT
+        units: '%'
+        description: UPS battery charge percentage for {#UPSNAME} via NUT upsc.
+        trigger_prototypes:
+        - uuid: 3f2118aff2f4488fbfb8e536d86307c7
+          expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.ups.charge[{#UPSNAME}])<20
+          name: 'UGOS: UPS {#UPSNAME} battery charge is low (<20%)'
+          priority: WARNING
+          description: Battery charge on UPS {#UPSNAME} dropped below 20%.
+      - uuid: 9877e956c03e4061a1bf358c82306916
+        name: 'UGOS: UPS Status {#UPSNAME}'
+        type: ZABBIX_ACTIVE
+        key: ugos.ups.status[{#UPSNAME}]
+        delay: 1m
+        history: 7d
+        trends: '0'
+        value_type: CHAR
+        description: UPS status flags for {#UPSNAME} via NUT upsc (e.g. OL, OB, LB).
+        trigger_prototypes:
+        - uuid: 164c36267ff145b693066dec52a2e7ef
+          expression: find(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.ups.status[{#UPSNAME}],,"like","OL")=0
+          name: 'UGOS: UPS {#UPSNAME} is not online'
+          priority: HIGH
+          description: UPS {#UPSNAME} status does not include OL (on line power).
+    dashboards:
+    - uuid: 780abc650bef475f9aeb94398dcdf84c
+      name: UGREEN NAS UGOS Pro Overview
+      pages:
+      - name: Overview
+        widgets:
+        - type: item
+          name: Hardware Model
+          x: '0'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.model
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '20'
+        - type: item
+          name: UGOS Pro Version
+          x: '18'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.version
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '20'
+        - type: gauge
+          name: System Temperature
+          x: '36'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.board.temp[1]
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: STRING
+            name: min
+            value: '0'
+          - type: STRING
+            name: max
+            value: '100'
+          - type: STRING
+            name: thresholds.0.color
+            value: 43A047
+          - type: STRING
+            name: thresholds.0.threshold
+            value: '0'
+          - type: STRING
+            name: thresholds.1.color
+            value: FB8C00
+          - type: STRING
+            name: thresholds.1.threshold
+            value: '65'
+          - type: STRING
+            name: thresholds.2.color
+            value: E53935
+          - type: STRING
+            name: thresholds.2.threshold
+            value: '80'
+        - type: item
+          name: System Uptime
+          x: '54'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: system.uptime
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '20'
+        - type: svggraph
+          name: CPU Utilization %
+          x: '0'
+          y: '4'
+          width: '72'
+          height: '6'
+          fields:
+          - type: STRING
+            name: ds.0.items.0
+            value: '*CPU utilization'
+          - type: STRING
+            name: ds.0.color
+            value: 1976D2
+          - type: INTEGER
+            name: ds.0.fill
+            value: '3'
+          - type: INTEGER
+            name: ds.0.width
+            value: '2'
+        - type: problems
+          name: Active System Alerts
+          x: '0'
+          y: '10'
+          width: '72'
+          height: '6'
+          fields:
+          - type: INTEGER
+            name: show_lines
+            value: '10'
+      - name: Disks & Storage
+        widgets:
+        - type: item
+          name: RAID Degraded Arrays
+          x: '0'
+          y: '0'
+          width: '36'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.mdstat.degraded[]
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '35'
+          - type: INTEGER
+            name: decimal_places
+            value: '0'
+        - type: svggraph
+          name: Hardware Temperatures
+          x: '36'
+          y: '0'
+          width: '36'
+          height: '4'
+          fields:
+          - type: STRING
+            name: ds.0.items.0
+            value: 'UGOS: Temperature *'
+          - type: STRING
+            name: ds.0.color
+            value: FB8C00
+          - type: INTEGER
+            name: ds.0.width
+            value: '2'
+        - type: svggraph
+          name: RAID Degraded & Btrfs Errors
+          x: '0'
+          y: '4'
+          width: '72'
+          height: '6'
+          fields:
+          - type: STRING
+            name: ds.0.items.0
+            value: '*Degraded*'
+          - type: STRING
+            name: ds.0.color
+            value: E53935
+          - type: INTEGER
+            name: ds.0.width
+            value: '2'
+          - type: STRING
+            name: ds.1.items.0
+            value: '*Btrfs Errors*'
+          - type: STRING
+            name: ds.1.color
+            value: FB8C00
+          - type: INTEGER
+            name: ds.1.width
+            value: '2'
+      - name: Docker
+        widgets:
+        - type: item
+          name: Running Containers
+          x: '0'
+          y: '0'
+          width: '24'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: docker.containers.running
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '35'
+          - type: INTEGER
+            name: decimal_places
+            value: '0'
+        - type: item
+          name: Stopped Containers
+          x: '24'
+          y: '0'
+          width: '24'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: docker.containers.stopped
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '35'
+          - type: INTEGER
+            name: decimal_places
+            value: '0'
+        - type: item
+          name: Total Docker Images
+          x: '48'
+          y: '0'
+          width: '24'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: docker.images.total
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '35'
+          - type: INTEGER
+            name: decimal_places
+            value: '0'
+        - type: svggraph
+          name: Docker Containers History
+          x: '0'
+          y: '4'
+          width: '72'
+          height: '6'
+          fields:
+          - type: STRING
+            name: ds.0.items.0
+            value: '*Containers running'
+          - type: STRING
+            name: ds.0.color
+            value: 43A047
+          - type: INTEGER
+            name: ds.0.fill
+            value: '3'
+          - type: STRING
+            name: ds.1.items.0
+            value: '*Containers stopped'
+          - type: STRING
+            name: ds.1.color
+            value: E53935
+          - type: INTEGER
+            name: ds.1.fill
+            value: '2'
+      - name: Network & Traffic
+        widgets:
+        - type: item
+          name: Primary IP Address
+          x: '0'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.ip
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '20'
+        - type: item
+          name: Default Gateway
+          x: '18'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.gateway
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '20'
+        - type: item
+          name: MAC Address
+          x: '36'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.mac
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '18'
+        - type: item
+          name: Linux Kernel
+          x: '54'
+          y: '0'
+          width: '18'
+          height: '4'
+          fields:
+          - type: ITEM
+            name: itemid.0
+            value:
+              key: ugos.kernel
+              host: UGREEN NAS UGOS Pro by Zabbix agent active
+          - type: INTEGER
+            name: show.0
+            value: '2'
+          - type: INTEGER
+            name: value_size
+            value: '20'
+        - type: svggraph
+          name: Network Interfaces Traffic
+          x: '0'
+          y: '4'
+          width: '72'
+          height: '6'
+          fields:
+          - type: STRING
+            name: ds.0.items.0
+            value: '*Bits received'
+          - type: STRING
+            name: ds.0.color
+            value: 43A047
+          - type: INTEGER
+            name: ds.0.fill
+            value: '3'
+          - type: STRING
+            name: ds.1.items.0
+            value: '*Bits sent'
+          - type: STRING
+            name: ds.1.color
+            value: 1E88E5
+          - type: INTEGER
+            name: ds.1.fill
+            value: '3'
   triggers:
-    - uuid: 1314f747442f4cfd92ffaf642d8718d3
-      expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.mdstat.degraded)>0
-      name: 'UGOS: RAID array is in degraded state!'
-      priority: HIGH
-      description: One or more software RAID arrays on the NAS are degraded.
-    - uuid: a7969d656d4d467a80079392cca52e5e
-      expression: min(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.board.temp[1],5m)>65
-      name: 'UGOS: High Motherboard Temperature (>65°C)'
-      priority: WARNING
-      description: Motherboard temperature exceeded 65°C.
-    - uuid: b69cbafee7e54fd0b79943a7e13315a9
-      expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.btrfs.errors[1])>0
-      name: 'UGOS: Btrfs filesystem errors detected on Volume 1'
-      priority: AVERAGE
-      description: Btrfs volume 1 reports corrupt or uncorrectable sectors.
-    - uuid: edbbc995bf7342d5860a58a4eadaa7e9
-      expression: change(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.version)<>0
-      name: 'UGOS: Firmware OS version has been updated'
-      priority: INFO
-      description: UGOS Pro operating system version has changed.
+  - uuid: 1314f747442f4cfd92ffaf642d8718d3
+    expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.mdstat.degraded[])>0
+    name: 'UGOS: RAID array is in degraded state'
+    priority: HIGH
+    description: One or more mdadm software RAID arrays on the NAS are degraded.
+  - uuid: a7969d656d4d467a80079392cca52e5e
+    expression: min(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.board.temp[1],5m)>80
+    name: 'UGOS: High system temperature (>80°C)'
+    priority: WARNING
+    description: System/CPU package temperature stayed above 80°C for 5 minutes.
+  - uuid: edbbc995bf7342d5860a58a4eadaa7e9
+    expression: change(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.version)<>0
+    name: 'UGOS: Firmware OS version has been updated'
+    priority: INFO
+    description: UGOS Pro OS_VERSION changed.
+  - uuid: 82fff746ee074359a3daac494fcdd083
+    expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/docker.ping)=0
+    name: 'UGOS: Docker daemon is down'
+    priority: HIGH
+    description: The Docker daemon socket stopped responding to docker.ping.
