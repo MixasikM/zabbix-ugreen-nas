@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zabbix 7.0 Agent 2 для UGREEN NAS (UGOS Pro) | Docker и шаблоны</title>
+  <meta name="description" content="Мультиархитектурный (amd64/arm64) Docker-образ Zabbix 7.0 Agent 2 и шаблоны (пассивный/активный) для UGREEN NAS (UGOS Pro). Без SSH и без ugdev.sig.">
+  <link rel="canonical" href="https://mixasikm.github.io/zabbix-ugreen-nas/ru/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+  <link rel="alternate" hreflang="en" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/"> <link rel="alternate" hreflang="de" href="https://mixasikm.github.io/zabbix-ugreen-nas/de/"> <link rel="alternate" hreflang="ru" href="https://mixasikm.github.io/zabbix-ugreen-nas/ru/"> <link rel="alternate" hreflang="x-default" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zabbix Agent 2 для UGREEN NAS">
+  <meta property="og:title" content="Zabbix 7.0 Agent 2 для UGREEN NAS (UGOS Pro) | Docker и шаблоны">
+  <meta property="og:description" content="Мультиархитектурный (amd64/arm64) Docker-образ Zabbix 7.0 Agent 2 и шаблоны (пассивный/активный) для UGREEN NAS (UGOS Pro). Без SSH и без ugdev.sig.">
+  <meta property="og:url" content="https://mixasikm.github.io/zabbix-ugreen-nas/ru/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US"> <meta property="og:locale:alternate" content="de_DE">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Zabbix 7.0 Agent 2 для UGREEN NAS (UGOS Pro) | Docker и шаблоны">
+  <meta name="twitter:description" content="Мультиархитектурный (amd64/arm64) Docker-образ Zabbix 7.0 Agent 2 и шаблоны (пассивный/активный) для UGREEN NAS (UGOS Pro). Без SSH и без ugdev.sig.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Zabbix Agent 2 для UGREEN NAS", "applicationCategory": "SystemApplication", "operatingSystem": "UGOS Pro (UGREEN NAS), Docker (linux/amd64, linux/arm64)", "isAccessibleForFree": true, "url": "https://mixasikm.github.io/zabbix-ugreen-nas/ru/", "codeRepository": "https://github.com/MixasikM/zabbix-ugreen-nas", "author": {"@type": "Person", "name": "MixasikM", "url": "https://github.com/MixasikM"}, "inLanguage": ["en", "de", "ru"], "description": "Мультиархитектурный (amd64/arm64) Docker-образ Zabbix 7.0 Agent 2 и шаблоны (пассивный/активный) для UGREEN NAS (UGOS Pro). Без SSH и без ugdev.sig.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=2">
+  <script src="../assets/app.js?v=2" defer></script>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../ru/">
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span>Zabbix для UGREEN NAS</span>
+      </a>
+      <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-label="Открыть меню">&#9776;</button>
+      <div class="header-menu">
+        <nav class="nav-links" aria-label="Primary">
+          <a href="../ru/" class="active">Обзор</a>
+          <a href="https://mixasikm.github.io/">Все проекты</a>
+          <a href="https://github.com/MixasikM/zabbix-ugreen-nas" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+        <div class="controls">
+          <div class="lang-switch" aria-label="Language"><a href="../en/" hreflang="en">EN</a><a href="../de/" hreflang="de">DE</a><a href="../ru/" hreflang="ru" class="active">RU</a></div>
+          <button type="button" class="theme-btn" id="theme-toggle" data-label-dark="Тёмная" data-label-light="Светлая" aria-label="Переключить светлую или тёмную тему">Тёмная</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">Zabbix 7.0 LTS · UGOS Pro · Docker</span>
+      <h1>Zabbix 7.0 Agent 2 для UGREEN NAS (UGOS Pro)</h1>
+      <p class="lead">Готовый мультиархитектурный (amd64 / arm64) контейнер Zabbix Agent 2 и шаблоны Zabbix 7.0 для UGREEN NAS. Запускается через веб-интерфейс UGOS Pro — без SSH, без сертификата разработчика ugdev.sig и без отправки серийного номера производителю.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/MixasikM/zabbix-ugreen-nas" target="_blank" rel="noopener">Открыть на GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas" target="_blank" rel="noopener">Docker-образ (GHCR)</a>
+        <a class="btn btn-secondary" href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/templates/template_ugreen_nas.yaml" target="_blank" rel="noopener">Пассивный шаблон</a>
+        <a class="btn btn-secondary" href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/templates/template_ugreen_nas_active.yaml" target="_blank" rel="noopener">Активный шаблон</a>
+      </div>
+      <div class="badge-line">Образ: ghcr.io/mixasikm/zabbix-ugreen-nas:latest · Архитектуры: linux/amd64, linux/arm64 · Zabbix 7.0 LTS</div>
+    </section>
+
+    <aside class="callout">
+      <strong>Базовая страница проекта</strong>
+      <p>Поддержка нескольких версий, скриншоты, подробные инструкции и список проверенных моделей сейчас в работе. Пока здесь короткая сводка по текущей версии и прямые ссылки на файлы в репозитории.</p>
+    </aside>
+
+    <h2 id="features">Что внутри сейчас</h2>
+    <div class="grid-2"><article class="card"><span class="card-tag">amd64 · arm64</span><h3>Мультиархитектурный Docker-образ</h3><p>Собран на базе zabbix/zabbix-agent2:alpine-7.0-latest для моделей UGREEN NAS на Intel/AMD и ARM. Публикуется в GHCR с тегами :latest и :7.0.</p></article><article class="card"><span class="card-tag">ugos.conf</span><h3>UserParameter для UGOS Pro</h3><p>Собирает версию ОС, модель, серийный номер, MAC, IP, шлюз, дату BIOS, ядро, архитектуру, температуру платы, обнаружение RAID (mdstat), вентиляторов и ошибки Btrfs. В ugos.conf также есть опциональные параметры NUT (ugos.ups.*).</p></article><article class="card"><span class="card-tag">Zabbix 7.0</span><h3>Пассивный и активный шаблоны</h3><p>Два шаблона (пассивный и активный) с привязкой к шаблонам Linux и Docker, 4 триггера (деградация RAID, ошибки Btrfs на Volume 1, температура платы &gt;65 °C, обновление ОС) и дашборд из 4 вкладок (Overview, Disks &amp; Storage, Docker, Network &amp; Traffic). К хосту привязывается только один шаблон.</p></article><article class="card"><span class="card-tag">Web UI · TLS PSK</span><h3>Без SSH</h3><p>Запускается как Compose-проект в веб-интерфейсе UGOS Pro с опциональными переменными шифрования TLS PSK. По умолчанию слушает порт 10055, чтобы не конфликтовать с Zabbix Proxy на порту 10050.</p></article></div>
+
+    <h2 id="quick-start">Быстрый старт (текущая версия)</h2>
+    <div class="steps"><article class="card"><h3>1. Создать Compose-проект в UGOS Pro</h3><p>Откройте приложение Docker в веб-интерфейсе UGOS Pro, перейдите в раздел проектов, создайте проект и возьмите docker-compose.yml из репозитория на GitHub.</p></article><article class="card"><h3>2. Указать сервер Zabbix и имя хоста</h3><p>Задайте ZBX_PASSIVESERVERS / ZBX_ACTIVESERVERS под свой Zabbix-сервер или прокси, укажите ZBX_HOSTNAME как в веб-интерфейсе Zabbix и при необходимости включите TLS PSK.</p></article><article class="card"><h3>3. Импортировать один шаблон Zabbix 7.0</h3><p>Импортируйте template_ugreen_nas.yaml (пассивные проверки) или template_ugreen_nas_active.yaml (активные проверки) и привяжите к хосту NAS только один из них.</p></article></div>
+
+    <aside class="callout warning">
+      <strong>Важно для UGOS Pro: не монтируйте /var/run/dbus</strong>
+      <p>Не пробрасывайте /var/run/dbus или /run/dbus с хоста в контейнеры на UGOS Pro. D-Bus внутри контейнера может перезаписать сокет хоста и сломать app_serv.service (пропадают иконки рабочего стола в веб-интерфейсе UGOS).</p>
+    </aside>
+
+    <h2 id="files">Файлы в репозитории</h2>
+    <div class="table-wrap">
+      <table>
+        <tbody><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/docker-compose.yml" target="_blank" rel="noopener"><code>docker-compose.yml</code></a></td><td>Конфигурация Compose с переменными окружения и опциональным блоком PSK.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/templates/template_ugreen_nas.yaml" target="_blank" rel="noopener"><code>templates/template_ugreen_nas.yaml</code></a></td><td>Шаблон Zabbix 7.0 для пассивных проверок (привязывать только один шаблон).</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/templates/template_ugreen_nas_active.yaml" target="_blank" rel="noopener"><code>templates/template_ugreen_nas_active.yaml</code></a></td><td>Шаблон Zabbix 7.0 для активных проверок (привязывать только один шаблон).</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/zabbix_agent2.d/ugos.conf" target="_blank" rel="noopener"><code>zabbix_agent2.d/ugos.conf</code></a></td><td>Пользовательские UserParameter, встроенные в Docker-образ.</td></tr></tbody>
+      </table>
+    </div>
+
+    <section class="card discuss-box">
+      <h3>Обратная связь и проверенные модели</h3>
+      <p>Нашли баг, хотите сообщить о работе на вашей модели UGREEN NAS и версии UGOS Pro или предложить идею? Откройте issue на GitHub.</p>
+      <div class="cta-row" style="margin-bottom:0;">
+        <a class="btn btn-primary" href="https://github.com/MixasikM/zabbix-ugreen-nas/issues" target="_blank" rel="noopener">GitHub Issues</a>
+        <a class="btn btn-secondary" href="https://mixasikm.github.io/">Проекты MixasikM</a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 MixasikM · Не аффилировано с UGREEN или Zabbix.</span>
+      <span><a href="https://mixasikm.github.io/">mixasikm.github.io</a> · <a href="https://github.com/MixasikM/zabbix-ugreen-nas" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas" target="_blank" rel="noopener">GHCR</a> · Обновлено: 2026-12-22</span>
+    </div>
+  </footer>
+</body>
+</html>

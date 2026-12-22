@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mixasikm.github.io/zabbix-ugreen-nas/sitemap.xml
