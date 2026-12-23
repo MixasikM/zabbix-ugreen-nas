@@ -6,7 +6,7 @@
   <title>Zabbix Agent 2 для UGREEN NAS (UGOS Pro)</title>
   <meta name="description" content="Docker-образ и шаблоны для мониторинга UGREEN NAS (UGOS Pro) в Zabbix 6.0, 7.0, 7.4 и 8.0. RAID, Btrfs, температуры, вентиляторы, S.M.A.R.T. и ИБП.">
   <link rel="canonical" href="https://mixasikm.github.io/zabbix-ugreen-nas/ru/">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=6">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=7">
   <link rel="alternate" hreflang="en" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/"> <link rel="alternate" hreflang="de" href="https://mixasikm.github.io/zabbix-ugreen-nas/de/"> <link rel="alternate" hreflang="ru" href="https://mixasikm.github.io/zabbix-ugreen-nas/ru/"> <link rel="alternate" hreflang="x-default" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zabbix Agent 2 для UGREEN NAS">
@@ -19,8 +19,8 @@
   <meta name="twitter:title" content="Zabbix Agent 2 для UGREEN NAS (UGOS Pro)">
   <meta name="twitter:description" content="Docker-образ и шаблоны для мониторинга UGREEN NAS (UGOS Pro) в Zabbix 6.0, 7.0, 7.4 и 8.0. RAID, Btrfs, температуры, вентиляторы, S.M.A.R.T. и ИБП.">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Zabbix Agent 2 для UGREEN NAS", "applicationCategory": "SystemApplication", "operatingSystem": "UGOS Pro (UGREEN NAS), Docker (linux/amd64, linux/arm64), Zabbix 6.0 / 7.0 / 7.4 / 8.0 LTS", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "url": "https://mixasikm.github.io/zabbix-ugreen-nas/ru/", "codeRepository": "https://github.com/MixasikM/zabbix-ugreen-nas", "downloadUrl": "https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas", "author": {"@type": "Person", "name": "MixasikM", "url": "https://github.com/MixasikM"}, "inLanguage": ["en", "de", "ru"], "description": "Docker-образ и шаблоны для мониторинга UGREEN NAS (UGOS Pro) в Zabbix 6.0, 7.0, 7.4 и 8.0. RAID, Btrfs, температуры, вентиляторы, S.M.A.R.T. и ИБП.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=6">
-  <script src="../assets/app.js?v=6" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=7">
+  <script src="../assets/app.js?v=7" defer></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -74,6 +74,10 @@
     </aside>
 
     <h2 id="files">Файлы на GitHub</h2>
+    <aside class="callout warning">
+      <strong>Ошибка импорта на Zabbix, обновлённом с 5.0 и ниже</strong>
+      <p>Шаблоны привязывают родительские шаблоны строго по имени: Linux by Zabbix agent, Linux by Zabbix agent active и Docker by Zabbix agent 2 (стандартные имена с Zabbix 5.4/6.0). При обновлении Zabbix не переименовывает встроенные шаблоны. Если на сервере остались Template OS Linux by Zabbix agent, Template OS Linux by Zabbix agent active или Template App Docker, импорт упадёт. Обновите эти встроенные шаблоны из официального экспорта Zabbix (UUID совпадают, дубли не создаются; на старых агентах заранее проверьте новые ключи) или замените имена в блоке templates: в YAML перед импортом.</p>
+    </aside>
     <div class="table-wrap">
       <table>
         <tbody><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/docs/metrics.md" target="_blank" rel="noopener"><code>docs/metrics.md</code></a></td><td>Все ключи ugos.*, версии образов, монтирования, таблица шаблонов и нюансы UGOS Pro.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><code>CHANGELOG.md</code></a></td><td>Что менялось в релизах и заметки по смене тегов.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/docker-compose.yml" target="_blank" rel="noopener"><code>docker-compose.yml</code></a></td><td>Пример Compose с опциональными монтированиями Btrfs/NUT и TLS PSK.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/install.sh" target="_blank" rel="noopener"><code>install.sh</code></a></td><td>Скрипт установки по SSH с флагами --version, --port, --btrfs-volume и PSK.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/tree/main/templates" target="_blank" rel="noopener"><code>templates/</code></a></td><td>Пассивный и активный шаблоны для Zabbix 7.0, 7.4 и 8.0.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/tree/main/templates/6.0" target="_blank" rel="noopener"><code>templates/6.0/</code></a></td><td>Пассивный и активный шаблоны для Zabbix 6.0 LTS.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/scripts/ugos-metrics.py" target="_blank" rel="noopener"><code>scripts/ugos-metrics.py</code></a></td><td>Python-скрипт для ugos.conf (только стандартная библиотека).</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/README.ru.md" target="_blank" rel="noopener"><code>README.ru.md</code></a></td><td>Русский README.</td></tr><tr><td><a href="https://github.com/MixasikM/zabbix-ugreen-nas/blob/main/LICENSE" target="_blank" rel="noopener"><code>LICENSE</code></a></td><td>MIT на файлы репо; Zabbix Agent 2 внутри образа остаётся под AGPL-3.0.</td></tr></tbody>
