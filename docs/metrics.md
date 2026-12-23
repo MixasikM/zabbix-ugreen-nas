@@ -66,9 +66,10 @@ Assign **only one** template per host:
 | `templates/6.0/template_ugreen_nas.yaml` | `6.0` LTS | `Linux by Zabbix agent`, `Docker by Zabbix agent 2` | `24` columns (`ITEM`, `GRAPH_CLASSIC`, `GRAPH_PROTOTYPE`) | Passive via linked template |
 | `templates/6.0/template_ugreen_nas_active.yaml` | `6.0` LTS | `Linux by Zabbix agent active` | `24` columns (`ITEM`, `GRAPH_CLASSIC`, `GRAPH_PROTOTYPE`) | Native `ZABBIX_ACTIVE` + embedded `UGOS Docker: Containers` graph |
 
+> **Import warning (upgraded Zabbix DBs from 5.0 or earlier):** Zabbix YAML `templates:` links match by `name:` only (UUID/hostid cannot be used). Because Zabbix does not rename built-in templates during upgrades, servers migrated from `5.0` or earlier may still carry `Template OS Linux by Zabbix agent [active]` or `Template App Docker`. Importing these files as-is will fail until you either update those built-in templates from the official Zabbix export (same UUIDs, updates in place — check older agent versions first) or edit the `templates:` block in the YAML before importing.
+
 * **Zabbix 7.0+ graph patterns:** CPU uses `*CPU utilization` (matches both `Linux: CPU utilization` and older migrated `CPU utilization`); network uses `*Bits received` / `*Bits sent`.
 * **No official active Docker template** exists in Zabbix `6.0`, `7.0`, or `8.0`, so both active templates include native `ZABBIX_ACTIVE` Docker items directly (no inbound agent port required).
-* **Legacy Zabbix DB note:** servers upgraded from older releases may still carry `Template OS Linux by Zabbix agent [active]` or `Template App Docker` instead of the current names listed above.
 
 ### Expected Built-In Template Noise on UGOS Pro (Not `ugos.conf` Bugs)
 

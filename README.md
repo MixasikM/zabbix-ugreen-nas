@@ -28,6 +28,8 @@ Pre-configured **Zabbix Agent 2** Docker image and templates for **UGREEN NAS ru
 | `6.0` LTS | Passive | [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) | `24` columns | Links `Docker by Zabbix agent 2` |
 | `6.0` LTS | Active | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` columns | Built-in `ZABBIX_ACTIVE` Docker items + graph |
 
+> **Import warning (Zabbix servers upgraded from 5.0 or earlier):** these templates link to `Linux by Zabbix agent`, `Linux by Zabbix agent active`, and `Docker by Zabbix agent 2` (standard names since Zabbix 5.4/6.0). Zabbix does not rename built-in templates during upgrades. If your server still has `Template OS Linux by Zabbix agent [active]` or `Template App Docker`, **import will fail** until you either update those built-in templates from the official Zabbix export (same UUIDs, updates in place) or change the names in the YAML `templates:` block before importing.
+
 ## Documentation
 
 * [docs/metrics.md](docs/metrics.md) — full list of `ugos.*` metrics, host mounts, templates, and UGOS Pro guardrails
@@ -94,7 +96,7 @@ services:
 > **Separate passive/active servers:** if you omit `ZBX_SERVER_HOST`, the official Zabbix entrypoint prepends `zabbix-server` to both `Server=` and `ServerActive=`. Set `ZBX_SERVER_HOST: ""` when you want to configure `ZBX_PASSIVESERVERS` and `ZBX_ACTIVESERVERS` independently.
 
 4. Click **Deploy**.
-5. Import **one** matching template into Zabbix (**Data collection** -> **Templates** -> **Import**):
+5. Import **one** matching template into Zabbix (**Data collection** -> **Templates** -> **Import**; see the legacy template-name warning above if your Zabbix DB was upgraded from `5.0` or earlier):
    * Zabbix `7.0` / `7.4` / `8.0`: [`template_ugreen_nas.yaml`](templates/template_ugreen_nas.yaml) (passive) or [`template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) (active)
    * Zabbix `6.0` LTS: [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) (passive) or [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) (active)
 6. Link that template to your NAS host in Zabbix.

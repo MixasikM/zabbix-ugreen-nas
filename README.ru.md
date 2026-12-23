@@ -28,6 +28,8 @@
 | `6.0` LTS | Пассивный | [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) | `24` колонки | Ссылка на `Docker by Zabbix agent 2` |
 | `6.0` LTS | Активный | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` колонки | Встроенные `ZABBIX_ACTIVE`-метрики Docker и график |
 
+> **Важно при импорте (серверы Zabbix, обновлённые с 5.0 и ниже):** шаблоны ссылаются на `Linux by Zabbix agent`, `Linux by Zabbix agent active` и `Docker by Zabbix agent 2` (стандартные имена с Zabbix 5.4/6.0). При обновлении Zabbix не переименовывает встроенные шаблоны автоматически. Если у вас остались `Template OS Linux by Zabbix agent [active]` или `Template App Docker`, **импорт завершится ошибкой** — сначала обновите эти встроенные шаблоны из официального экспорта Zabbix (UUID совпадают, обновятся на месте без дублей) либо замените имена в блоке `templates:` YAML-файла перед импортом.
+
 ## Документация
 
 * [docs/metrics.md](docs/metrics.md) — полный справочник ключей `ugos.*`, монтирований, шаблонов и особенностей UGOS Pro
@@ -94,7 +96,7 @@ services:
 > **Раздельные списки серверов:** если не указывать `ZBX_SERVER_HOST`, штатная точка входа Zabbix дописывает `zabbix-server` в начало обоих списков. Задавайте `ZBX_SERVER_HOST: ""`, если хотите управлять `ZBX_PASSIVESERVERS` и `ZBX_ACTIVESERVERS` раздельно.
 
 4. Нажмите **Deploy**.
-5. Импортируйте **один** подходящий шаблон в Zabbix (**Сбор данных** -> **Шаблоны** -> **Импорт**):
+5. Импортируйте **один** подходящий шаблон в Zabbix (**Сбор данных** -> **Шаблоны** -> **Импорт**; если БД Zabbix обновлялась с `5.0` и ниже, см. предупреждение о старых именах выше):
    * Zabbix `7.0` / `7.4` / `8.0`: [`template_ugreen_nas.yaml`](templates/template_ugreen_nas.yaml) (пассивный) или [`template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) (активный)
    * Zabbix `6.0` LTS: [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) (пассивный) или [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) (активный)
 6. Привяжите выбранный шаблон к хосту NAS в Zabbix.
