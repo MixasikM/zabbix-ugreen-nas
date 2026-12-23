@@ -7,13 +7,13 @@ All notable changes to this project are documented here.
 ## 2026-12-22 — Multi-Branch Release (Zabbix 6.0 / 7.0 / 7.4 / 8.0)
 
 ### Breaking Changes
-* **`:latest` tag moves from Zabbix `7.0` to Zabbix `8.0` LTS.** Deployments connected to Zabbix `7.0` LTS servers must pin `ghcr.io/mixasikm/zabbix-ugreen-nas:7.0` before pulling.
+* **`:latest` tag moves from Zabbix `7.0` to Zabbix `8.0` LTS.** Deployments connected to Zabbix `7.0` LTS servers must pin `mixasikm/zabbix-ugreen-nas:7.0` (or mirror `ghcr.io/mixasikm/zabbix-ugreen-nas:7.0`) before pulling.
 * Scalar RAID check key in templates changed from `ugos.mdstat.degraded` to `ugos.mdstat.degraded[]` to match `UserParameter=ugos.mdstat.degraded[*]`.
 * Hardcoded `ugos.btrfs.errors[1]` was replaced by dynamic Btrfs volume discovery (`ugos.btrfs.discovery` -> `ugos.btrfs.errors[{#BTRFSVOL}]`).
 * Template parent links updated from legacy names (`Template OS Linux by Zabbix agent [active]`, `Template App Docker`) to standard Zabbix names (`Linux by Zabbix agent [active]`, and `Docker by Zabbix agent 2` in passive templates; active templates now use built-in `ZABBIX_ACTIVE` Docker items instead).
 
 ### Added
-* Multi-branch Docker builds for Zabbix `6.0` (`6.0.49`), `7.0` (`7.0.33`), `7.4` (`7.4.17`), and `8.0` LTS (`8.0.1`) on `linux/amd64` and `linux/arm64`, with weekly scheduled rebuilds, OCI image labels, and optional dual-push to Docker Hub (`mixasikm/zabbix-ugreen-nas`).
+* Multi-branch Docker builds for Zabbix `6.0` (`6.0.49`), `7.0` (`7.0.33`), `7.4` (`7.4.17`), and `8.0` LTS (`8.0.1`) on `linux/amd64` and `linux/arm64`, with weekly scheduled rebuilds, OCI image labels, and dual-push to Docker Hub (`mixasikm/zabbix-ugreen-nas`, now the default in examples) and GHCR (`ghcr.io/mixasikm/zabbix-ugreen-nas`, mirror).
 * [MIT License](LICENSE) covering repository scripts, configs, templates, and docs (upstream Zabbix Agent 2 in built images remains AGPL-3.0).
 * Zabbix `6.0` LTS templates under [`templates/6.0/`](templates/6.0/) (`24`-column dashboard, classic graphs).
 * Native `ZABBIX_ACTIVE` Docker metrics (`docker.ping`, `docker.info`, running/stopped/paused/total containers, total images) directly inside both active templates so active-only hosts need no inbound port.

@@ -5,7 +5,8 @@ services:
     #   :7.4              -> Zabbix 7.4
     #   :7.0              -> Zabbix 7.0 LTS
     #   :6.0              -> Zabbix 6.0 LTS (EOL 2027-02-28)
-    image: ghcr.io/mixasikm/zabbix-ugreen-nas:8.0
+    image: mixasikm/zabbix-ugreen-nas:8.0
+    # GHCR mirror (identical multi-arch digests): ghcr.io/mixasikm/zabbix-ugreen-nas:8.0
     container_name: zabbix-agent2
     # Default root + privileged ensures full DMI, SMART, mdadm, Btrfs, and docker.sock access on UGOS Pro.
     # For minimal permissions (if only Docker + basic metrics are needed), remove `user`/`privileged`

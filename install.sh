@@ -118,7 +118,8 @@ if { [ -n "$ZBX_PSK_ID" ] && [ -z "$ZBX_PSK_KEY" ]; } || { [ -z "$ZBX_PSK_ID" ] 
   exit 1
 fi
 
-IMAGE="ghcr.io/mixasikm/zabbix-ugreen-nas:${ZBX_VERSION}"
+IMAGE="mixasikm/zabbix-ugreen-nas:${ZBX_VERSION}"
+# Mirror: ghcr.io/mixasikm/zabbix-ugreen-nas:${ZBX_VERSION}
 
 if [ "$ZBX_VERSION" = "latest" ]; then
   echo "Note: tag 'latest' targets Zabbix 8.0 LTS. Use --version 7.0 if your server runs 7.0 LTS."

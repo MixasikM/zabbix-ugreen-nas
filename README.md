@@ -1,6 +1,7 @@
 # Zabbix Agent 2 for UGREEN NAS (UGOS Pro)
 
-[![GHCR Multi-Arch](https://img.shields.io/badge/GHCR-amd64%20%7C%20arm64-blue)](https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-amd64%20%7C%20arm64-2496ED)](https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas)
+[![GHCR Mirror](https://img.shields.io/badge/GHCR-mirror-blue)](https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas)
 [![Build](https://github.com/MixasikM/zabbix-ugreen-nas/actions/workflows/build.yml/badge.svg)](https://github.com/MixasikM/zabbix-ugreen-nas/actions/workflows/build.yml)
 [![Zabbix](https://img.shields.io/badge/zabbix-6.0%20%7C%207.0%20LTS%20%7C%207.4%20%7C%208.0%20LTS-orange)](#image-tags--zabbix-compatibility)
 [![UGOS Pro](https://img.shields.io/badge/UGOS%20Pro-Guardrails-green)](docs/metrics.md#5-ugos-pro-guardrails)
@@ -10,11 +11,11 @@
 
 Pre-configured **Zabbix Agent 2** Docker image and templates for **UGREEN NAS running UGOS Pro** (`amd64` and `arm64`, Zabbix `6.0`, `7.0`, `7.4`, and `8.0` LTS). Monitors **RAID (`mdadm`)**, Btrfs errors, **`hwmon` temperatures**, **fan speed**, **S.M.A.R.T.** disks, Docker containers, and NUT UPS units over optional **TLS PSK** — deployed through UGOS Container Manager with **no SSH**, no developer certificate (`ugdev.sig`), and no vendor telemetry.
 
-> **Breaking tag change:** `:latest` now points to Zabbix `8.0` LTS. If your Zabbix Server runs `7.0 LTS`, pin `ghcr.io/mixasikm/zabbix-ugreen-nas:7.0` before pulling.
+> **Breaking tag change:** `:latest` now points to Zabbix `8.0` LTS. If your Zabbix Server runs `7.0 LTS`, pin `mixasikm/zabbix-ugreen-nas:7.0` (or mirror `ghcr.io/mixasikm/zabbix-ugreen-nas:7.0`) before pulling.
 
 ## What Is Included
 
-* **Multi-branch, multi-arch Docker image:** `ghcr.io/mixasikm/zabbix-ugreen-nas` built for `linux/amd64` and `linux/arm64` on Zabbix `6.0`, `7.0`, `7.4`, and `8.0` LTS (bundles `python3`, `btrfs-progs`, and `nut` for `upsc`, plus `smartmontools` from the base image).
+* **Multi-branch, multi-arch Docker image:** `mixasikm/zabbix-ugreen-nas` (mirror: `ghcr.io/mixasikm/zabbix-ugreen-nas`) built for `linux/amd64` and `linux/arm64` on Zabbix `6.0`, `7.0`, `7.4`, and `8.0` LTS (bundles `python3`, `btrfs-progs`, and `nut` for `upsc`, plus `smartmontools` from the base image).
 * **UGOS Pro metrics helper & config:** [`scripts/ugos-metrics.py`](scripts/ugos-metrics.py) and [`zabbix_agent2.d/ugos.conf`](zabbix_agent2.d/ugos.conf) for `OS_VERSION` inventory, offline-safe IP/gateway/MAC detection, deterministic `hwmon` temperatures, fan discovery, `mdadm` RAID discovery and degradation checks, Btrfs error counters, and NUT UPS monitoring.
 * **No fake healthy fallbacks:** failed RAID, Btrfs, temperature, or UPS checks return errors (`ERROR: ...`) instead of silent `0`, `100`, or `OL` values.
 
@@ -56,7 +57,7 @@ Images are rebuilt weekly via GitHub Actions to pick up upstream Zabbix patch re
 ```yaml
 services:
   zabbix-agent2:
-    image: ghcr.io/mixasikm/zabbix-ugreen-nas:8.0  # Use :7.0 for Zabbix 7.0 LTS servers
+    image: mixasikm/zabbix-ugreen-nas:8.0  # Use :7.0 for Zabbix 7.0 LTS servers (mirror: ghcr.io/mixasikm/zabbix-ugreen-nas:8.0)
     container_name: zabbix-agent2
     user: "0:0"
     restart: always
@@ -130,7 +131,6 @@ Supported flags: `--server`, `--server-active`, `--host`, `--version <6.0|7.0|7.
 
 ## Planned Updates
 
-* Switch default compose/installer examples to Docker Hub (`mixasikm/zabbix-ugreen-nas`) once mirrored multi-arch tags are live, while keeping GHCR published.
 * Add Zabbix `8.0`-specific standalone dashboard exports later if needed.
 
 ## License
