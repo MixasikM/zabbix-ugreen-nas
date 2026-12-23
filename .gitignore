@@ -2,3 +2,4 @@ com.zabbix.agent2/
 .DS_Store
 *.upk
 *.ugb
+site/

@@ -1,6 +1,8 @@
-# Metrics, Templates & Platform Reference
+# UGREEN NAS (UGOS Pro) Zabbix Agent 2 — Metrics, Templates & Platform Reference
 
-Current factual reference for `MixasikM/zabbix-ugreen-nas` (multi-branch release for Zabbix `6.0`, `7.0`, `7.4`, and `8.0` LTS). Update this file whenever `scripts/ugos-metrics.py`, `zabbix_agent2.d/ugos.conf`, `Dockerfile`, or templates change.
+[English README](../README.md) | [Русский README](../README.ru.md) | [Changelog](../CHANGELOG.md) | [Website](https://mixasikm.github.io/zabbix-ugreen-nas/)
+
+Factual reference for `MixasikM/zabbix-ugreen-nas` — **Zabbix Agent 2** for **UGREEN NAS (UGOS Pro)** across Zabbix `6.0`, `7.0`, `7.4`, and `8.0` LTS. Update this file whenever `scripts/ugos-metrics.py`, `zabbix_agent2.d/ugos.conf`, `Dockerfile`, or templates change.
 
 ## 1. Repository Artifacts
 
@@ -24,8 +26,8 @@ Current factual reference for `MixasikM/zabbix-ugreen-nas` (multi-branch release
 | `7.4` | `7.4.17` | `~201 MiB` | `alpine:3.25` | Security-only `2027-05-31` |
 | `8.0` (`:latest`) | `8.0.1` | `~236 MiB` | `alpine:3.25` | Full `2029-11-30`, EOL `2031-11-30` |
 
-* **Default container user in base image:** `USER 1997` (`zabbix`). Compose defaults to `user: "0:0"` + `privileged: true` for full DMI/SMART/Btrfs/Docker access.
-* **Entrypoint:** bash (`agent2.sh`) on `6.0`/`7.0`/`7.4`, Go binary on `8.0`. Supported env vars on all 4 branches: `ZBX_SERVER_HOST` (defaults to `zabbix-server` if unset), `ZBX_SERVER_PORT`, `ZBX_PASSIVESERVERS`, `ZBX_ACTIVESERVERS`, `ZBX_PASSIVE_ALLOW`, `ZBX_ACTIVE_ALLOW`, `ZBX_TLSPSKIDENTITY`, `ZBX_TLSPSK`, `ZBX_TLSPSKFILE`.
+* **Default container user in base image:** `USER 1997` (`zabbix`). Compose defaults to `user: "0:0"` + `privileged: true` for full DMI/SMART/fan/Btrfs/Docker access. Verified on DXP6800 Pro under `USER 1997` + `group_add` (`docker` GID) + `cap_add: [SYS_RAWIO]` + `network_mode: host` (no `privileged: true`): `OS_VERSION`, `mdadm`, Btrfs, `hwmon`, NUT UPS (`ups0`), and Docker work, while DMI serial, `/proc/it86/fan` (`[]`), and `smartctl` (`/dev/sda` `root:disk`, `/dev/nvme0` `root:root`) require `root`.
+* **Entrypoint:** `6.0` = `["/sbin/tini","--","/usr/bin/docker-entrypoint.sh"]`, `7.0`/`7.4` = `["/usr/bin/docker-entrypoint.sh"]`, `8.0` = `["/usr/bin/docker-entrypoint"]`. Supported env vars on all 4 branches: `ZBX_SERVER_HOST` (defaults to `zabbix-server` if unset), `ZBX_SERVER_PORT`, `ZBX_PASSIVESERVERS`, `ZBX_ACTIVESERVERS`, `ZBX_PASSIVE_ALLOW`, `ZBX_ACTIVE_ALLOW`, `ZBX_TLSPSKIDENTITY`, `ZBX_TLSPSK`, `ZBX_TLSPSKFILE`.
 
 ## 3. `ugos.*` UserParameters
 
@@ -49,9 +51,9 @@ Current factual reference for `MixasikM/zabbix-ugreen-nas` (multi-branch release
 | `ugos.mdstat.degraded[*]` | Empty `[]` counts all degraded/inactive arrays; `[mdN]` checks exact array name (matches `inactive`, `[U_]*_[U_]*`, or `(F)`) | Yes (`[]` + LLD prototype) | Never returns silent `0` on read error. Exact match avoids `md1` colliding with `md10`. Handles `active (auto-read-only)` properly. |
 | `ugos.btrfs.discovery` | Parses `/host/proc/mounts` for unique `/volumeN` (or `/host/volumeN`) Btrfs devices accessible inside container | Yes (LLD) | Mount volumes read-only (e.g. `/volume1:/host/volume1:ro`) to discover them; emitted `{#BTRFSVOL}` strips the `/host` prefix. |
 | `ugos.btrfs.errors[*]` | Sums counters from `btrfs device stats <path>` (maps `/volumeN` -> `/host/volumeN`) | Yes (LLD prototype) | Fails loudly if `btrfs` is missing, path is not a mounted Btrfs filesystem, or command fails. |
-| `ugos.ups.discovery[*]` | Runs `upsc -l [host]`; returns `[]` only when no host arg and `/host/etc/nut/ups.conf` has no UPS entries | Yes (LLD `[]`) | Does **not** read Alpine's root-only `/etc/nut/ups.conf` stub. Mount `/etc/nut:/host/etc/nut:ro` for local discovery. |
+| `ugos.ups.discovery[*]` | Runs `upsc -l [host]`; returns `[]` when no host argument is given and `/host/etc/nut/ups.conf` is absent/unmounted or has no `[ups]` sections | Yes (LLD `[]`) | Does **not** read Alpine's root-only `/etc/nut/ups.conf` stub. Mount `/etc/nut:/host/etc/nut:ro` for local discovery. Works under `USER 1997` with `network_mode: host`. |
 | `ugos.ups.charge[*]` | `upsc <name>[@<host>] battery.charge` (`[ups]` or `[ups,host]`) | Yes (LLD prototype) | Uses two comma-separated args to avoid Zabbix's blocked `@` character (`UnsafeUserParameters=0`). |
-| `ugos.ups.status[*]` | `upsc <name>[@<host>] ups.status` (`[ups]` or `[ups,host]`) | Yes (LLD prototype) | Alert triggers when status does not contain `OL`. Fails loudly on `upsc` errors. |
+| `ugos.ups.status[*]` | `upsc <name>[@<host>] ups.status` (`[ups]` or `[ups,host]`) | Yes (LLD prototype) | Alert triggers when status does not contain `OL`. Fails loudly on `upsc` errors and strips Alpine's benign `Init SSL without certificate database` notice. |
 
 ## 4. Templates & Dashboard Design
 

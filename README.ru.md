@@ -1,31 +1,38 @@
 # Zabbix Agent 2 для UGREEN NAS (UGOS Pro)
 
-[![Docker Multi-Arch](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-blue)](https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas)
+[![GHCR Multi-Arch](https://img.shields.io/badge/GHCR-amd64%20%7C%20arm64-blue)](https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas)
+[![Build](https://github.com/MixasikM/zabbix-ugreen-nas/actions/workflows/build.yml/badge.svg)](https://github.com/MixasikM/zabbix-ugreen-nas/actions/workflows/build.yml)
 [![Zabbix](https://img.shields.io/badge/zabbix-6.0%20%7C%207.0%20LTS%20%7C%207.4%20%7C%208.0%20LTS-orange)](#теги-образа-и-совместимость-с-zabbix)
-[![UGOS Pro](https://img.shields.io/badge/UGOS%20Pro-Supported-green)](https://www.ugreen.com)
+[![UGOS Pro](https://img.shields.io/badge/UGOS%20Pro-Ограничения-green)](docs/metrics.md#5-ugos-pro-guardrails)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-[English](README.md) | **Русский**
+[English](README.md) | **Русский** | [Документация](docs/metrics.md) | [Changelog](CHANGELOG.md) | [Сайт](https://mixasikm.github.io/zabbix-ugreen-nas/) | [Issues](https://github.com/MixasikM/zabbix-ugreen-nas/issues)
 
-Готовый Docker-образ **Zabbix Agent 2** и шаблоны для **UGREEN NAS на UGOS Pro** (проверено на DXP4800 Plus и DXP6800 Pro, `amd64` и `arm64`). Разворачивается через встроенный Container Manager без SSH, сертификатов разработчика (`ugdev.sig`) и отправки серийных номеров/MAC-адресов производителю.
+Готовый Docker-образ **Zabbix Agent 2** и шаблоны для **UGREEN NAS на UGOS Pro** (`amd64` и `arm64`, Zabbix `6.0`, `7.0`, `7.4` и `8.0` LTS). **Мониторинг дисков** (`S.M.A.R.T.`), **RAID (`mdadm`)**, ошибок Btrfs, температур **`hwmon`**, **скорости вентиляторов**, контейнеров Docker и **ИБП** (NUT) с поддержкой **TLS PSK** — развёртывание через Container Manager **без SSH**, сертификатов разработчика (`ugdev.sig`) и отправки серийных номеров/MAC-адресов производителю.
+
+> **Важно про тег `:latest`:** теперь `:latest` указывает на Zabbix `8.0` LTS. Если ваш Zabbix Server работает на `7.0 LTS`, закрепите `ghcr.io/mixasikm/zabbix-ugreen-nas:7.0` перед обновлением образа.
 
 ## Что внутри
 
 * **Мультиверсионный multi-arch Docker-образ:** `ghcr.io/mixasikm/zabbix-ugreen-nas` для `linux/amd64` и `linux/arm64` под ветки Zabbix `6.0`, `7.0`, `7.4` и `8.0` LTS (в образ добавлены `python3`, `btrfs-progs` и `nut` для `upsc`, плюс `smartmontools` из базового образа).
-* **Скрипт и конфиг для UGOS Pro:** [`scripts/ugos-metrics.py`](scripts/ugos-metrics.py) и [`zabbix_agent2.d/ugos.conf`](zabbix_agent2.d/ugos.conf) — версия прошивки `OS_VERSION`, offline-устойчивые IP/шлюз/MAC, детерминированный выбор температуры `hwmon`, вентиляторы, обнаружение и проверка деградации `mdadm` RAID, ошибки Btrfs и статус UPS (NUT).
-* **Без ложных «здоровых» заглушек:** при ошибках RAID, Btrfs, температуры или UPS возвращается `ERROR: ...`, а не тихие `0`, `100` или `OL`.
-* **Шаблоны для Zabbix 7.0+ (7.0 / 7.4 / 8.0) и Zabbix 6.0 LTS (к хосту привязывается только один шаблон):**
-  * Zabbix `7.0` / `7.4` / `8.0` (сетка дашборда `72`):
-    * Пассивный: [`templates/template_ugreen_nas.yaml`](templates/template_ugreen_nas.yaml)
-    * Активный (со встроенными `ZABBIX_ACTIVE` Docker-метриками): [`templates/template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml)
-  * Zabbix `6.0` LTS (сетка дашборда `24`, классические графики):
-    * Пассивный: [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml)
-    * Активный (со встроенными `ZABBIX_ACTIVE` Docker-метриками): [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml)
+* **Скрипт и конфиг для UGOS Pro:** [`scripts/ugos-metrics.py`](scripts/ugos-metrics.py) и [`zabbix_agent2.d/ugos.conf`](zabbix_agent2.d/ugos.conf) — версия прошивки `OS_VERSION`, автономное определение IP/шлюза/MAC, детерминированный выбор температуры `hwmon`, вентиляторы, обнаружение и проверка деградации `mdadm` RAID, ошибки Btrfs и статус ИБП (NUT).
+* **Без ложных «здоровых» заглушек:** при ошибках RAID, Btrfs, температуры или ИБП возвращается `ERROR: ...`, а не тихие `0`, `100` или `OL`.
+
+### Шаблоны (к хосту привязывается только один шаблон)
+
+| Версия Zabbix | Режим | Шаблон | Сетка дашборда | Проверки Docker |
+| :--- | :--- | :--- | :--- | :--- |
+| `7.0`, `7.4`, `8.0` | Пассивный | [`templates/template_ugreen_nas.yaml`](templates/template_ugreen_nas.yaml) | `72` колонки | Ссылка на `Docker by Zabbix agent 2` |
+| `7.0`, `7.4`, `8.0` | Активный | [`templates/template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) | `72` колонки | Встроенные `ZABBIX_ACTIVE`-метрики Docker |
+| `6.0` LTS | Пассивный | [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) | `24` колонки | Ссылка на `Docker by Zabbix agent 2` |
+| `6.0` LTS | Активный | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` колонки | Встроенные `ZABBIX_ACTIVE`-метрики Docker и график |
 
 ## Документация
 
 * [docs/metrics.md](docs/metrics.md) — полный справочник ключей `ugos.*`, монтирований, шаблонов и особенностей UGOS Pro
 * [CHANGELOG.md](CHANGELOG.md) — история релизов и предупреждения о смене тегов
 * [README.md](README.md) — английская версия
+* [Сайт проекта](https://mixasikm.github.io/zabbix-ugreen-nas/) — обзор и инструкции
 
 ## Теги образа и совместимость с Zabbix
 
@@ -33,12 +40,10 @@
 
 | Тег образа | Базовый образ | Проверенная версия | Примечание |
 | :--- | :--- | :--- | :--- |
-| `:8.0`, `:latest` | `zabbix/zabbix-agent2:alpine-8.0-latest` | `8.0.1` (~236 MiB) | Тег `latest` по умолчанию; full support до 2029-11-30 |
-| `:7.4` | `zabbix/zabbix-agent2:alpine-7.4-latest` | `7.4.17` (~201 MiB) | Security-only до 2027-05-31 |
+| `:8.0`, `:latest` | `zabbix/zabbix-agent2:alpine-8.0-latest` | `8.0.1` (~236 MiB) | Тег `latest` по умолчанию; полная поддержка до 2029-11-30 |
+| `:7.4` | `zabbix/zabbix-agent2:alpine-7.4-latest` | `7.4.17` (~201 MiB) | Только обновления безопасности до 2027-05-31 |
 | `:7.0` | `zabbix/zabbix-agent2:alpine-7.0-latest` | `7.0.33` (~197 MiB) | **Закрепляйте этот тег для серверов Zabbix 7.0 LTS** |
-| `:6.0` | `zabbix/zabbix-agent2:alpine-6.0-latest` | `6.0.49` (~191 MiB) | Для старых серверов; EOL Zabbix 6.0 LTS — 2027-02-28 |
-
-> **При переезде со старого `:latest`:** теперь `:latest` указывает на Zabbix `8.0` LTS. Если ваш Zabbix Server работает на `7.0 LTS`, сначала замените тег на `ghcr.io/mixasikm/zabbix-ugreen-nas:7.0`.
+| `:6.0` | `zabbix/zabbix-agent2:alpine-6.0-latest` | `6.0.49` (~191 MiB) | Для старых серверов; окончание поддержки Zabbix 6.0 LTS — 2027-02-28 |
 
 Образы автоматически пересобираются раз в неделю через GitHub Actions для подтягивания патчей Zabbix и обновлений Alpine.
 
@@ -71,7 +76,7 @@ services:
       # Опционально: обнаружение UPS через NUT
       # - /etc/nut:/host/etc/nut:ro
     environment:
-      ZBX_SERVER_HOST: "zabbix.example.com"       # Основной сервер/прокси для passive и active
+      ZBX_SERVER_HOST: "zabbix.example.com"       # Основной сервер/прокси для пассивных и активных проверок
       # ZBX_PASSIVESERVERS: "192.168.1.10"        # Доп. IP/FQDN только для пассивных опросов
       # ZBX_ACTIVESERVERS: "zabbix.example.com"   # Доп. серверы для активных проверок
       ZBX_HOSTNAME: "Ugreen-NAS"                  # Точное имя хоста в Zabbix
@@ -85,7 +90,7 @@ services:
       # ZBX_TLSPSK: "замените_на_64_символа_hex"
 ```
 
-> **Раздельные passive/active серверы:** если не указывать `ZBX_SERVER_HOST`, штатный entrypoint Zabbix дописывает `zabbix-server` в начало обоих списков. Задавайте `ZBX_SERVER_HOST: ""`, если хотите управлять `ZBX_PASSIVESERVERS` и `ZBX_ACTIVESERVERS` раздельно.
+> **Раздельные списки серверов:** если не указывать `ZBX_SERVER_HOST`, штатная точка входа Zabbix дописывает `zabbix-server` в начало обоих списков. Задавайте `ZBX_SERVER_HOST: ""`, если хотите управлять `ZBX_PASSIVESERVERS` и `ZBX_ACTIVESERVERS` раздельно.
 
 4. Нажмите **Deploy**.
 5. Импортируйте **один** подходящий шаблон в Zabbix (**Сбор данных** -> **Шаблоны** -> **Импорт**):
@@ -95,7 +100,10 @@ services:
 
 ### Минимальные права
 
-По умолчанию используются `user: "0:0"` и `privileged: true`, чтобы без доп. настройки работали серийный номер DMI, вентиляторы `/proc/it86/fan` (на ядре `6.18.15` файл имеет права `--w--w--w-`, но **читается от `root`**), S.M.A.R.T., `mdadm`, Btrfs и `docker.sock`. Без `root` (`USER 1997` + `group_add: ["<docker_gid>"]` из `getent group docker`) продолжают работать `OS_VERSION`, модель, `mdadm`, Btrfs, температуры `hwmon` и Docker, но недоступны DMI serial и `/proc/it86/fan`.
+По умолчанию используются `user: "0:0"` и `privileged: true`, чтобы без дополнительной настройки работали серийный номер DMI, вентиляторы `/proc/it86/fan` (на ядре `6.18.15` файл имеет права `--w--w--w-`, но **читается от `root`**), `S.M.A.R.T.`, `mdadm`, Btrfs, ИБП (NUT) и `docker.sock`. Проверено на DXP6800 Pro без `root` (`USER 1997` + `group_add: ["<docker_gid>"]` из `getent group docker` + `cap_add: [SYS_RAWIO]` + `network_mode: host`, без `privileged: true`):
+
+* **Работает:** `OS_VERSION`, `mdadm`, обнаружение и счётчики ошибок Btrfs, температуры `hwmon`, ИБП (NUT через сеть хоста) и проверки Docker.
+* **Требует `root`:** серийный номер DMI, скорости `/proc/it86/fan` (возвращает `[]`) и `S.M.A.R.T.` (`/dev/sda` принадлежит `root:disk`, `/dev/nvme0` — `root:root`, поэтому `smart.disk.discovery` возвращает `[]`, а `smartctl` получает `Permission denied`).
 
 ### Важное ограничение UGOS Pro
 
@@ -122,14 +130,15 @@ curl -fsSL https://raw.githubusercontent.com/MixasikM/zabbix-ugreen-nas/main/ins
 
 ## В планах
 
-* Включить зеркало на Docker Hub (`DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` в GitHub Actions) для удобного поиска в UGOS Container Manager наряду с GHCR.
-* Проверить `smartctl` и NUT (`--net host`) в режиме минимальных прав без `privileged: true`.
+* Перевести примеры `docker-compose.yml` и установщика на Docker Hub (`mixasikm/zabbix-ugreen-nas`), когда там появятся multi-arch теги (GHCR продолжит обновляться параллельно).
 * При необходимости добавить отдельные дашборды в формате экспорта Zabbix `8.0`.
 
 ## Лицензия
 
 Скрипты, конфиги, шаблоны и документация этого репозитория распространяются под лицензией [MIT](LICENSE). Docker-образы собираются на базе официальных образов `zabbix/zabbix-agent2`, сам Zabbix внутри них остаётся под лицензией AGPL-3.0.
 
-## Охват и ключевые слова
+## Проверенное оборудование и охват
 
-Мониторинг UGREEN NAS, UGOS Pro, DXP4800 Plus, DXP6800 Pro, Zabbix Agent 2 в Docker, Zabbix 6.0 LTS, Zabbix 7.0 LTS, Zabbix 7.4, Zabbix 8.0 LTS, multi-arch `amd64`/`arm64`, RAID `mdadm`, ошибки Btrfs, температуры `hwmon`, S.M.A.R.T., активные проверки Docker, NUT UPS.
+* **Оборудование:** UGREEN NAS на UGOS Pro — проверено на `DXP4800 Plus` и `DXP6800 Pro` (`linux/amd64` проверен в работе; `linux/arm64` собирается в CI через Buildx/QEMU).
+* **Версии Zabbix:** `6.0 LTS`, `7.0 LTS`, `7.4` и `8.0 LTS` (пассивный и активный шаблоны прошли сквозную проверку на соответствующих серверах Zabbix на `amd64`).
+* **Состав мониторинга:** `OS_VERSION` и данные DMI, обнаружение и деградация RAID `mdadm`, ошибки Btrfs, температуры `hwmon`, вентиляторы `/proc/it86/fan`, диски `S.M.A.R.T.`, контейнеры и образы Docker, ИБП (NUT).
