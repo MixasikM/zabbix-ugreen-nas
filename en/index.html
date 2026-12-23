@@ -6,7 +6,7 @@
   <title>Zabbix Agent 2 for UGREEN NAS (UGOS Pro)</title>
   <meta name="description" content="Docker image and templates for monitoring UGREEN NAS (UGOS Pro) with Zabbix 6.0, 7.0, 7.4, or 8.0. RAID, Btrfs, temps, fans, S.M.A.R.T., Docker, and UPS.">
   <link rel="canonical" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=4">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=5">
   <link rel="alternate" hreflang="en" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/"> <link rel="alternate" hreflang="de" href="https://mixasikm.github.io/zabbix-ugreen-nas/de/"> <link rel="alternate" hreflang="ru" href="https://mixasikm.github.io/zabbix-ugreen-nas/ru/"> <link rel="alternate" hreflang="x-default" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zabbix Agent 2 for UGREEN NAS">
@@ -19,8 +19,8 @@
   <meta name="twitter:title" content="Zabbix Agent 2 for UGREEN NAS (UGOS Pro)">
   <meta name="twitter:description" content="Docker image and templates for monitoring UGREEN NAS (UGOS Pro) with Zabbix 6.0, 7.0, 7.4, or 8.0. RAID, Btrfs, temps, fans, S.M.A.R.T., Docker, and UPS.">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Zabbix Agent 2 for UGREEN NAS", "applicationCategory": "SystemApplication", "operatingSystem": "UGOS Pro (UGREEN NAS), Docker (linux/amd64, linux/arm64), Zabbix 6.0 / 7.0 / 7.4 / 8.0 LTS", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "url": "https://mixasikm.github.io/zabbix-ugreen-nas/en/", "codeRepository": "https://github.com/MixasikM/zabbix-ugreen-nas", "downloadUrl": "https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas", "author": {"@type": "Person", "name": "MixasikM", "url": "https://github.com/MixasikM"}, "inLanguage": ["en", "de", "ru"], "description": "Docker image and templates for monitoring UGREEN NAS (UGOS Pro) with Zabbix 6.0, 7.0, 7.4, or 8.0. RAID, Btrfs, temps, fans, S.M.A.R.T., Docker, and UPS.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=4">
-  <script src="../assets/app.js?v=4" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=5">
+  <script src="../assets/app.js?v=5" defer></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -47,7 +47,7 @@
     <section class="hero">
       <span class="eyebrow">Zabbix 6.0 · 7.0 LTS · 7.4 · 8.0 LTS · UGOS Pro</span>
       <h1>Zabbix Agent 2 for UGREEN NAS (UGOS Pro)</h1>
-      <p class="lead">A ready-to-run Zabbix Agent 2 Docker image and templates for UGREEN NAS on UGOS Pro. Runs on Intel/AMD and ARM, supports Zabbix 6.0 through 8.0 LTS, and sets up from the web UI. No SSH, no ugdev.sig certificate, and nothing sent to UGREEN.</p>
+      <p class="lead">A ready-to-run Zabbix Agent 2 Docker image and templates for UGREEN NAS on UGOS Pro. Runs on Intel/AMD and ARM, supports Zabbix 6.0 through 8.0 LTS, and sets up from the web UI. No SSH or ugdev.sig developer certificate needed.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/MixasikM/zabbix-ugreen-nas" target="_blank" rel="noopener">GitHub</a>
         <a class="btn btn-secondary" href="https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas" target="_blank" rel="noopener">Docker Hub</a>
@@ -63,7 +63,7 @@
     </aside>
 
     <h2 id="features">Overview</h2>
-    <div class="grid-2"><article class="card"><span class="card-tag">amd64 · arm64</span><h3>Docker images</h3><p>Published on Docker Hub and GHCR for Zabbix 6.0, 7.0, 7.4, and 8.0 LTS. Rebuilt weekly on Alpine 3.25 with python3, btrfs-progs, upsc, and smartmontools already inside.</p></article><article class="card"><span class="card-tag">ugos-metrics.py · ugos.conf</span><h3>What it monitors</h3><p>UGOS version, hardware info, IP/gateway/MAC (even without internet), CPU and board temps, fan speeds, mdadm RAID status, Btrfs errors, S.M.A.R.T. disks, Docker, and NUT UPS. If a check fails, it returns an error instead of faking 0 or OL.</p></article><article class="card"><span class="card-tag">6.0 · 7.0 · 7.4 · 8.0</span><h3>Templates</h3><p>Two templates for Zabbix 7.0/7.4/8.0 (passive and active) and two for Zabbix 6.0 LTS. Active templates collect Docker stats directly, so no inbound port is needed. Link only one template per host.</p></article><article class="card"><span class="card-tag">Web UI · TLS PSK · MIT</span><h3>Setup &amp; license</h3><p>Uses port 10055 by default (won&#x27;t clash with port 10050) and supports TLS PSK. Tested on DXP4800 Plus and DXP6800 Pro. Repo files are MIT; Zabbix Agent 2 in the image stays AGPL-3.0.</p></article></div>
+    <div class="grid-2"><article class="card"><span class="card-tag">amd64 · arm64</span><h3>Docker images</h3><p>Published on Docker Hub and GHCR for Zabbix 6.0, 7.0, 7.4, and 8.0 LTS. Rebuilt weekly on Alpine 3.25 with python3, btrfs-progs, upsc, and smartmontools already inside.</p></article><article class="card"><span class="card-tag">ugos-metrics.py · ugos.conf</span><h3>What it monitors</h3><p>UGOS version, hardware info, IP, gateway, MAC, CPU and board temps, fan speeds, mdadm RAID status, Btrfs errors, S.M.A.R.T. disks, Docker, and NUT UPS. Failed checks return an error instead of 0 or OL.</p></article><article class="card"><span class="card-tag">6.0 · 7.0 · 7.4 · 8.0</span><h3>Templates</h3><p>Two templates for Zabbix 7.0/7.4/8.0 (passive and active) and two for Zabbix 6.0 LTS. Active templates collect Docker stats directly, so no inbound port is needed. Link only one template per host.</p></article><article class="card"><span class="card-tag">Web UI · TLS PSK · MIT</span><h3>Setup &amp; license</h3><p>Uses port 10055 by default (won&#x27;t clash with port 10050) and supports TLS PSK. Tested on DXP4800 Plus and DXP6800 Pro. Repo files are MIT; Zabbix Agent 2 in the image stays AGPL-3.0.</p></article></div>
 
     <h2 id="quick-start">Quick start</h2>
     <div class="steps"><article class="card"><h3>1. Create a Compose project</h3><p>Open Docker in the UGOS Pro web UI, go to Project → Create, and paste docker-compose.yml from GitHub with the tag matching your Zabbix Server. Add /volume1:/host/volume1:ro for Btrfs checks and /etc/nut:/host/etc/nut:ro for a local NUT UPS if you use them.</p></article><article class="card"><h3>2. Set server and hostname</h3><p>Point ZBX_SERVER_HOST to your Zabbix server or proxy, match ZBX_HOSTNAME to your host name in Zabbix, and enable ZBX_TLSPSK if you use PSK. If you set ZBX_PASSIVESERVERS and ZBX_ACTIVESERVERS separately, set ZBX_SERVER_HOST to &quot;&quot; so the entrypoint doesn&#x27;t add zabbix-server.</p></article><article class="card"><h3>3. Import one template</h3><p>Import a single passive or active template from templates/ (Zabbix 7.0/7.4/8.0) or templates/6.0/ (Zabbix 6.0 LTS), then link it to your NAS host.</p></article></div>
