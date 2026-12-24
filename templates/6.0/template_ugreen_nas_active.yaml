@@ -133,11 +133,11 @@ zabbix_export:
     - uuid: e04d46eb2f3347539790234ab66a8ea4
       name: 'Docker: Ping'
       type: ZABBIX_ACTIVE
-      key: docker.ping
+      key: ugos.docker.ping
       delay: 1m
       history: 7d
       value_type: UNSIGNED
-      description: Checks whether the Docker daemon socket responds (1 = up, 0 = down).
+      description: Checks whether the Docker daemon socket responds (1 = up, 0 = down). Uses Alias=ugos.docker.ping:docker.ping to avoid conflicts with Docker by Zabbix agent 2.
       preprocessing:
       - type: DISCARD_UNCHANGED_HEARTBEAT
         parameters:
@@ -145,16 +145,16 @@ zabbix_export:
     - uuid: d3afcd5df7b54c2cbf193cb902869ecc
       name: 'Docker: Get info'
       type: ZABBIX_ACTIVE
-      key: docker.info
+      key: ugos.docker.info
       delay: 1m
       history: '0'
       trends: '0'
       value_type: TEXT
-      description: Raw JSON payload from Docker daemon /info endpoint (master item).
+      description: Raw JSON payload from Docker daemon /info endpoint (master item). Uses Alias=ugos.docker.info:docker.info to avoid conflicts with Docker by Zabbix agent 2.
     - uuid: 07fe28c26f984996a1ee4d787de8cd43
       name: 'Docker: Containers running'
       type: DEPENDENT
-      key: docker.containers.running
+      key: ugos.docker.containers.running
       delay: '0'
       history: 7d
       value_type: UNSIGNED
@@ -164,11 +164,11 @@ zabbix_export:
         parameters:
         - $.ContainersRunning
       master_item:
-        key: docker.info
+        key: ugos.docker.info
     - uuid: 877a3240da7f471f820bddfd243e03c7
       name: 'Docker: Containers stopped'
       type: DEPENDENT
-      key: docker.containers.stopped
+      key: ugos.docker.containers.stopped
       delay: '0'
       history: 7d
       value_type: UNSIGNED
@@ -178,11 +178,11 @@ zabbix_export:
         parameters:
         - $.ContainersStopped
       master_item:
-        key: docker.info
+        key: ugos.docker.info
     - uuid: da7f82b1d17442d0b19fb125957c5257
       name: 'Docker: Containers paused'
       type: DEPENDENT
-      key: docker.containers.paused
+      key: ugos.docker.containers.paused
       delay: '0'
       history: 7d
       value_type: UNSIGNED
@@ -192,11 +192,11 @@ zabbix_export:
         parameters:
         - $.ContainersPaused
       master_item:
-        key: docker.info
+        key: ugos.docker.info
     - uuid: 2452e5849910466da18c4db0aef3b659
       name: 'Docker: Containers total'
       type: DEPENDENT
-      key: docker.containers.total
+      key: ugos.docker.containers.total
       delay: '0'
       history: 7d
       value_type: UNSIGNED
@@ -206,11 +206,11 @@ zabbix_export:
         parameters:
         - $.Containers
       master_item:
-        key: docker.info
+        key: ugos.docker.info
     - uuid: 5911dcdd9e3e46dd8bd11a4e79d7e3b7
       name: 'Docker: Images total'
       type: DEPENDENT
-      key: docker.images.total
+      key: ugos.docker.images.total
       delay: '0'
       history: 7d
       value_type: UNSIGNED
@@ -220,7 +220,7 @@ zabbix_export:
         parameters:
         - $.Images
       master_item:
-        key: docker.info
+        key: ugos.docker.info
     discovery_rules:
     - uuid: e114c0c9e02b4604a13a16a52ed7fe3b
       name: 'UGOS: RAID Arrays Discovery'
@@ -477,7 +477,7 @@ zabbix_export:
           - type: ITEM
             name: itemid
             value:
-              key: docker.containers.running
+              key: ugos.docker.containers.running
               host: UGREEN NAS UGOS Pro by Zabbix agent active
           - type: INTEGER
             name: show
@@ -498,7 +498,7 @@ zabbix_export:
           - type: ITEM
             name: itemid
             value:
-              key: docker.containers.stopped
+              key: ugos.docker.containers.stopped
               host: UGREEN NAS UGOS Pro by Zabbix agent active
           - type: INTEGER
             name: show
@@ -519,7 +519,7 @@ zabbix_export:
           - type: ITEM
             name: itemid
             value:
-              key: docker.images.total
+              key: ugos.docker.images.total
               host: UGREEN NAS UGOS Pro by Zabbix agent active
           - type: INTEGER
             name: show
@@ -648,10 +648,10 @@ zabbix_export:
     priority: INFO
     description: UGOS Pro OS_VERSION changed.
   - uuid: cd376083d4a544ecaa1b1031a50bedc9
-    expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/docker.ping)=0
+    expression: last(/UGREEN NAS UGOS Pro by Zabbix agent active/ugos.docker.ping)=0
     name: 'UGOS: Docker daemon is down'
     priority: HIGH
-    description: The Docker daemon socket stopped responding to docker.ping.
+    description: The Docker daemon socket stopped responding to ugos.docker.ping.
   graphs:
   - uuid: 4548e32039e44e7bbb8290c90d0e79c2
     name: 'UGOS Docker: Containers'
@@ -660,10 +660,10 @@ zabbix_export:
       color: 43A047
       item:
         host: UGREEN NAS UGOS Pro by Zabbix agent active
-        key: docker.containers.running
+        key: ugos.docker.containers.running
     - sortorder: '1'
       drawtype: FILLED_REGION
       color: E53935
       item:
         host: UGREEN NAS UGOS Pro by Zabbix agent active
-        key: docker.containers.stopped
+        key: ugos.docker.containers.stopped

@@ -54,6 +54,7 @@ Factual reference for `MixasikM/zabbix-ugreen-nas` — **Zabbix Agent 2** for **
 | `ugos.ups.discovery[*]` | Runs `upsc -l [host]`; returns `[]` when no host argument is given and `/host/etc/nut/ups.conf` is absent/unmounted or has no `[ups]` sections | Yes (LLD `[]`) | Does **not** read Alpine's root-only `/etc/nut/ups.conf` stub. Mount `/etc/nut:/host/etc/nut:ro` for local discovery. Works under `USER 1997` with `network_mode: host`. |
 | `ugos.ups.charge[*]` | `upsc <name>[@<host>] battery.charge` (`[ups]` or `[ups,host]`) | Yes (LLD prototype) | Uses two comma-separated args to avoid Zabbix's blocked `@` character (`UnsafeUserParameters=0`). |
 | `ugos.ups.status[*]` | `upsc <name>[@<host>] ups.status` (`[ups]` or `[ups,host]`) | Yes (LLD prototype) | Alert triggers when status does not contain `OL`. Fails loudly on `upsc` errors and strips Alpine's benign `Init SSL without certificate database` notice. |
+| `ugos.docker.ping` / `ugos.docker.info` | `Alias=` in `ugos.conf` forwarding to built-in `docker.ping` / `docker.info` | Active templates only | Feeds dependent `ugos.docker.containers.*` and `ugos.docker.images.total` items without colliding with `Docker by Zabbix agent 2` (`docker.*`). |
 
 ## 4. Templates & Dashboard Design
 
@@ -62,9 +63,9 @@ Assign **only one** template per host:
 | Template | Zabbix versions | Linked parent templates | Dashboard grid | Docker mode |
 | :--- | :--- | :--- | :--- | :--- |
 | `templates/template_ugreen_nas.yaml` | `7.0`, `7.4`, `8.0` | `Linux by Zabbix agent`, `Docker by Zabbix agent 2` | `72` columns (`svggraph`, `gauge`, `item`, `problems`) | Passive via linked template |
-| `templates/template_ugreen_nas_active.yaml` | `7.0`, `7.4`, `8.0` | `Linux by Zabbix agent active` | `72` columns (`svggraph`, `gauge`, `item`, `problems`) | Native `ZABBIX_ACTIVE` (`docker.ping`, `docker.info` + dependent container/image counts) |
+| `templates/template_ugreen_nas_active.yaml` | `7.0`, `7.4`, `8.0` | `Linux by Zabbix agent active` | `72` columns (`svggraph`, `gauge`, `item`, `problems`) | Native `ZABBIX_ACTIVE` via `ugos.docker.*` aliases (no conflict with `Docker by Zabbix agent 2`) |
 | `templates/6.0/template_ugreen_nas.yaml` | `6.0` LTS | `Linux by Zabbix agent`, `Docker by Zabbix agent 2` | `24` columns (`ITEM`, `GRAPH_CLASSIC`, `GRAPH_PROTOTYPE`) | Passive via linked template |
-| `templates/6.0/template_ugreen_nas_active.yaml` | `6.0` LTS | `Linux by Zabbix agent active` | `24` columns (`ITEM`, `GRAPH_CLASSIC`, `GRAPH_PROTOTYPE`) | Native `ZABBIX_ACTIVE` + embedded `UGOS Docker: Containers` graph |
+| `templates/6.0/template_ugreen_nas_active.yaml` | `6.0` LTS | `Linux by Zabbix agent active` | `24` columns (`ITEM`, `GRAPH_CLASSIC`, `GRAPH_PROTOTYPE`) | Native `ZABBIX_ACTIVE` via `ugos.docker.*` aliases + embedded `UGOS Docker: Containers` graph |
 
 > **Import warning (upgraded Zabbix DBs from 5.0 or earlier):** Zabbix YAML `templates:` links match by `name:` only (UUID/hostid cannot be used). Because Zabbix does not rename built-in templates during upgrades, servers migrated from `5.0` or earlier may still carry `Template OS Linux by Zabbix agent [active]` or `Template App Docker`. Importing these files as-is will fail until you either update those built-in templates from the official Zabbix export (same UUIDs, updates in place — check older agent versions first) or edit the `templates:` block in the YAML before importing.
 

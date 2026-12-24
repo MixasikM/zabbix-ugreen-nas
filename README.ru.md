@@ -24,9 +24,11 @@
 | Версия Zabbix | Режим | Шаблон | Сетка дашборда | Проверки Docker |
 | :--- | :--- | :--- | :--- | :--- |
 | `7.0`, `7.4`, `8.0` | Пассивный | [`templates/template_ugreen_nas.yaml`](templates/template_ugreen_nas.yaml) | `72` колонки | Ссылка на `Docker by Zabbix agent 2` |
-| `7.0`, `7.4`, `8.0` | Активный | [`templates/template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) | `72` колонки | Встроенные `ZABBIX_ACTIVE`-метрики Docker |
+| `7.0`, `7.4`, `8.0` | Активный | [`templates/template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) | `72` колонки | Встроенная `ZABBIX_ACTIVE`-сводка Docker (`ugos.docker.*`) |
 | `6.0` LTS | Пассивный | [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) | `24` колонки | Ссылка на `Docker by Zabbix agent 2` |
-| `6.0` LTS | Активный | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` колонки | Встроенные `ZABBIX_ACTIVE`-метрики Docker и график |
+| `6.0` LTS | Активный | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` колонки | Встроенная `ZABBIX_ACTIVE`-сводка Docker (`ugos.docker.*`) и график |
+
+> **Совместимость с официальными шаблонами Docker и NUT:** активные шаблоны используют алиасы `ugos.docker.*` (`Alias=` в `ugos.conf`), а все ключи ИБП имеют префикс `ugos.ups.*`. Поэтому рядом на том же хосте можно без конфликтов привязать официальный `Docker by Zabbix agent 2` (для метрик каждого контейнера) или шаблон NUT. Для `ugos.docker.*` нужен обновлённый образ контейнера с директивами `Alias=`.
 
 > **Важно при импорте (серверы Zabbix, обновлённые с 5.0 и ниже):** шаблоны ссылаются на `Linux by Zabbix agent`, `Linux by Zabbix agent active` и `Docker by Zabbix agent 2` (стандартные имена с Zabbix 5.4/6.0). При обновлении Zabbix не переименовывает встроенные шаблоны автоматически. Если у вас остались `Template OS Linux by Zabbix agent [active]` или `Template App Docker`, **импорт завершится ошибкой** — сначала обновите эти встроенные шаблоны из официального экспорта Zabbix (UUID совпадают, обновятся на месте без дублей) либо замените имена в блоке `templates:` YAML-файла перед импортом.
 

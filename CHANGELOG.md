@@ -4,6 +4,11 @@
 
 All notable changes to this project are documented here.
 
+## 2026-12-24 — Non-Conflicting Active Docker Aliases (`ugos.docker.*`)
+
+### Breaking Changes
+* Active templates now use `ugos.docker.ping`, `ugos.docker.info`, `ugos.docker.containers.*`, and `ugos.docker.images.total` (via `Alias=ugos.docker.ping:docker.ping` and `Alias=ugos.docker.info:docker.info` in `ugos.conf`) so the official `Docker by Zabbix agent 2` template can be linked on the same host without key collisions. Update the container image before importing the updated active templates.
+
 ## 2026-12-22 — Multi-Branch Release (Zabbix 6.0 / 7.0 / 7.4 / 8.0)
 
 ### Breaking Changes

@@ -24,9 +24,11 @@ Pre-configured **Zabbix Agent 2** Docker image and templates for **UGREEN NAS ru
 | Zabbix version | Mode | Template | Dashboard grid | Docker checks |
 | :--- | :--- | :--- | :--- | :--- |
 | `7.0`, `7.4`, `8.0` | Passive | [`templates/template_ugreen_nas.yaml`](templates/template_ugreen_nas.yaml) | `72` columns | Links `Docker by Zabbix agent 2` |
-| `7.0`, `7.4`, `8.0` | Active | [`templates/template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) | `72` columns | Built-in `ZABBIX_ACTIVE` Docker items |
+| `7.0`, `7.4`, `8.0` | Active | [`templates/template_ugreen_nas_active.yaml`](templates/template_ugreen_nas_active.yaml) | `72` columns | Built-in `ZABBIX_ACTIVE` Docker summary (`ugos.docker.*`) |
 | `6.0` LTS | Passive | [`templates/6.0/template_ugreen_nas.yaml`](templates/6.0/template_ugreen_nas.yaml) | `24` columns | Links `Docker by Zabbix agent 2` |
-| `6.0` LTS | Active | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` columns | Built-in `ZABBIX_ACTIVE` Docker items + graph |
+| `6.0` LTS | Active | [`templates/6.0/template_ugreen_nas_active.yaml`](templates/6.0/template_ugreen_nas_active.yaml) | `24` columns | Built-in `ZABBIX_ACTIVE` Docker summary (`ugos.docker.*`) + graph |
+
+> **Coexisting with official Docker/NUT templates:** active templates use `ugos.docker.*` aliases (`Alias=` in `ugos.conf`) and all UPS keys use `ugos.ups.*`, so you can also link official `Docker by Zabbix agent 2` (for per-container stats) or a NUT template on the same host with no key conflicts. Note: `ugos.docker.*` requires the updated container image containing the `Alias=` lines.
 
 > **Import warning (Zabbix servers upgraded from 5.0 or earlier):** these templates link to `Linux by Zabbix agent`, `Linux by Zabbix agent active`, and `Docker by Zabbix agent 2` (standard names since Zabbix 5.4/6.0). Zabbix does not rename built-in templates during upgrades. If your server still has `Template OS Linux by Zabbix agent [active]` or `Template App Docker`, **import will fail** until you either update those built-in templates from the official Zabbix export (same UUIDs, updates in place) or change the names in the YAML `templates:` block before importing.
 
