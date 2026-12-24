@@ -6,7 +6,7 @@
   <title>Zabbix Agent 2 für UGREEN NAS (UGOS Pro)</title>
   <meta name="description" content="Docker-Image und Templates für UGREEN NAS (UGOS Pro) mit Zabbix 6.0, 7.0, 7.4 oder 8.0. RAID, Btrfs, Temperaturen, Lüfter, S.M.A.R.T., Docker und USV.">
   <link rel="canonical" href="https://mixasikm.github.io/zabbix-ugreen-nas/de/">
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=7">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=8">
   <link rel="alternate" hreflang="en" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/"> <link rel="alternate" hreflang="de" href="https://mixasikm.github.io/zabbix-ugreen-nas/de/"> <link rel="alternate" hreflang="ru" href="https://mixasikm.github.io/zabbix-ugreen-nas/ru/"> <link rel="alternate" hreflang="x-default" href="https://mixasikm.github.io/zabbix-ugreen-nas/en/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zabbix Agent 2 für UGREEN NAS">
@@ -19,8 +19,8 @@
   <meta name="twitter:title" content="Zabbix Agent 2 für UGREEN NAS (UGOS Pro)">
   <meta name="twitter:description" content="Docker-Image und Templates für UGREEN NAS (UGOS Pro) mit Zabbix 6.0, 7.0, 7.4 oder 8.0. RAID, Btrfs, Temperaturen, Lüfter, S.M.A.R.T., Docker und USV.">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Zabbix Agent 2 für UGREEN NAS", "applicationCategory": "SystemApplication", "operatingSystem": "UGOS Pro (UGREEN NAS), Docker (linux/amd64, linux/arm64), Zabbix 6.0 / 7.0 / 7.4 / 8.0 LTS", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "url": "https://mixasikm.github.io/zabbix-ugreen-nas/de/", "codeRepository": "https://github.com/MixasikM/zabbix-ugreen-nas", "downloadUrl": "https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas", "author": {"@type": "Person", "name": "MixasikM", "url": "https://github.com/MixasikM"}, "inLanguage": ["en", "de", "ru"], "description": "Docker-Image und Templates für UGREEN NAS (UGOS Pro) mit Zabbix 6.0, 7.0, 7.4 oder 8.0. RAID, Btrfs, Temperaturen, Lüfter, S.M.A.R.T., Docker und USV.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=7">
-  <script src="../assets/app.js?v=7" defer></script>
+  <link rel="stylesheet" href="../assets/style.css?v=8">
+  <script src="../assets/app.js?v=8" defer></script>
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -63,7 +63,7 @@
     </aside>
 
     <h2 id="features">Überblick</h2>
-    <div class="grid-2"><article class="card"><span class="card-tag">amd64 · arm64</span><h3>Docker-Images</h3><p>Liegt auf Docker Hub und GHCR für Zabbix 6.0, 7.0, 7.4 und 8.0 LTS. Wird wöchentlich auf Alpine 3.25 neu gebaut; python3, btrfs-progs, upsc und smartmontools sind schon drin.</p></article><article class="card"><span class="card-tag">ugos-metrics.py · ugos.conf</span><h3>Was überwacht wird</h3><p>UGOS-Version, Hardware-Daten, IP, Gateway, MAC, CPU- und Board-Temperaturen, Lüfterdrehzahlen, mdadm-RAID, Btrfs-Fehler, S.M.A.R.T., Docker und NUT-USV. Fehlerhafte Prüfungen liefern einen Fehler statt 0 oder OL.</p></article><article class="card"><span class="card-tag">6.0 · 7.0 · 7.4 · 8.0</span><h3>Templates</h3><p>Zwei Templates für Zabbix 7.0/7.4/8.0 (passiv und aktiv) und zwei für Zabbix 6.0 LTS. Die aktiven Templates holen Docker-Werte selbst ab, ein offener Port auf dem NAS ist dafür nicht nötig. Pro Host nur ein Template zuweisen.</p></article><article class="card"><span class="card-tag">Web-UI · TLS PSK · MIT</span><h3>Einrichtung &amp; Lizenz</h3><p>Läuft standardmäßig auf Port 10055 (kein Konflikt mit Port 10050) und unterstützt TLS PSK. Getestet auf DXP4800 Plus und DXP6800 Pro. Repo-Dateien stehen unter MIT, Zabbix Agent 2 im Image bleibt AGPL-3.0.</p></article></div>
+    <div class="grid-2"><article class="card"><span class="card-tag">amd64 · arm64</span><h3>Docker-Images</h3><p>Liegt auf Docker Hub und GHCR für Zabbix 6.0, 7.0, 7.4 und 8.0 LTS. Wird wöchentlich auf Alpine 3.25 neu gebaut; python3, btrfs-progs, upsc und smartmontools sind schon drin.</p></article><article class="card"><span class="card-tag">ugos-metrics.py · ugos.conf</span><h3>Was überwacht wird</h3><p>UGOS-Version, Hardware-Daten, IP, Gateway, MAC, CPU- und Board-Temperaturen, Lüfterdrehzahlen, mdadm-RAID, Btrfs-Fehler, S.M.A.R.T., Docker und NUT-USV. Fehlerhafte Prüfungen liefern einen Fehler statt 0 oder OL.</p></article><article class="card"><span class="card-tag">6.0 · 7.0 · 7.4 · 8.0</span><h3>Templates</h3><p>Zwei Templates für Zabbix 7.0/7.4/8.0 (passiv und aktiv) und zwei für Zabbix 6.0 LTS. Die aktiven Templates nutzen ugos.docker.*-Aliase für die Docker-Übersicht (kein Key-Konflikt mit dem offiziellen Docker- oder NUT-Template; vorher das aktuelle Image ziehen). Pro Host nur ein UGREEN-Template zuweisen.</p></article><article class="card"><span class="card-tag">Web-UI · TLS PSK · MIT</span><h3>Einrichtung &amp; Lizenz</h3><p>Läuft standardmäßig auf Port 10055 (kein Konflikt mit Port 10050) und unterstützt TLS PSK. Getestet auf DXP4800 Plus und DXP6800 Pro. Repo-Dateien stehen unter MIT, Zabbix Agent 2 im Image bleibt AGPL-3.0.</p></article></div>
 
     <h2 id="quick-start">Kurzstart</h2>
     <div class="steps"><article class="card"><h3>1. Compose-Projekt anlegen</h3><p>In UGOS Pro die App Docker öffnen, unter Projekt → Erstellen die docker-compose.yml von GitHub mit dem passenden Tag einfügen und über Bereitstellen starten. Für Btrfs bei Bedarf /volume1:/host/volume1:ro einbinden, für eine lokale NUT-USV /etc/nut:/host/etc/nut:ro.</p></article><article class="card"><h3>2. Server und Hostname setzen</h3><p>ZBX_SERVER_HOST auf deinen Zabbix-Server oder -Proxy setzen, ZBX_HOSTNAME passend zum Host in Zabbix eintragen und bei Bedarf ZBX_TLSPSK aktivieren. Wenn du ZBX_PASSIVESERVERS und ZBX_ACTIVESERVERS getrennt pflegst, setze ZBX_SERVER_HOST auf &quot;&quot;, damit kein zabbix-server davorgesetzt wird.</p></article><article class="card"><h3>3. Ein Template importieren</h3><p>Ein passives oder aktives Template aus templates/ (Zabbix 7.0/7.4/8.0) oder templates/6.0/ (Zabbix 6.0 LTS) importieren und mit dem NAS-Host verknüpfen.</p></article></div>
@@ -96,7 +96,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <span>© 2026 MixasikM · MIT (Zabbix Agent 2: AGPL-3.0) · Keine Verbindung zu UGREEN oder Zabbix.</span>
-      <span><a href="https://mixasikm.github.io/">mixasikm.github.io</a> · <a href="https://github.com/MixasikM/zabbix-ugreen-nas" target="_blank" rel="noopener">GitHub</a> · <a href="https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas" target="_blank" rel="noopener">Docker Hub</a> · <a href="https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas" target="_blank" rel="noopener">GHCR</a> · Stand: 2026-12-23</span>
+      <span><a href="https://mixasikm.github.io/">mixasikm.github.io</a> · <a href="https://github.com/MixasikM/zabbix-ugreen-nas" target="_blank" rel="noopener">GitHub</a> · <a href="https://hub.docker.com/r/mixasikm/zabbix-ugreen-nas" target="_blank" rel="noopener">Docker Hub</a> · <a href="https://github.com/MixasikM/zabbix-ugreen-nas/pkgs/container/zabbix-ugreen-nas" target="_blank" rel="noopener">GHCR</a> · Stand: 2026-12-24</span>
     </div>
   </footer>
 </body>
