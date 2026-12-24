@@ -133,6 +133,97 @@ curl -fsSL https://raw.githubusercontent.com/MixasikM/zabbix-ugreen-nas/main/ins
 
 Поддерживаемые флаги: `--server`, `--server-active`, `--host`, `--version <6.0|7.0|7.4|8.0|latest>`, `--port`, `--btrfs-volume` (можно указывать несколько раз), `--psk-id`, `--psk-key`.
 
+## Примеры настройки мониторинга
+
+### Тома и ошибки Btrfs (Volumes)
+
+1. Узнайте номера ваших Btrfs-томов на NAS (по SSH или в UGOS Storage Manager — обычно `/volume1`, `/volume2` и т. д.):
+
+```bash
+awk '$3 == "btrfs" && $2 ~ /^\/volume[0-9]+$/ { print $1, $2 }' /proc/mounts
+```
+
+2. Добавьте каждый том в режиме только для чтения в `volumes:` файла `docker-compose.yml` (либо передайте повторяющийся флаг `--btrfs-volume /volume1 --btrfs-volume /volume2` в `install.sh`):
+
+```yaml
+    volumes:
+      - /volume1:/host/volume1:ro
+      - /volume2:/host/volume2:ro
+```
+
+3. Переразверните проект. Правило `ugos.btrfs.discovery` найдёт тома (`[{"{#BTRFSVOL}": "/volume1"}, ...]`) и создаст элементы `ugos.btrfs.errors[{#BTRFSVOL}]` с суммой счётчиков `btrfs device stats` (`0` = без ошибок; любое ненулевое значение вызывает триггер).
+
+Быстрая проверка внутри контейнера:
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t ugos.btrfs.discovery
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.btrfs.errors[/volume1]'
+```
+
+* Если том не смонтирован в контейнер, обнаружение его пропускает и не рисует ложный `0`.
+* Старый ключ `ugos.btrfs.errors[1]` или несмонтированный путь возвращают `ERROR: ...`, и Zabbix помечает элемент как `Unsupported`.
+
+### Мониторинг ИБП (NUT)
+
+**Локальный USB-ИБП, подключённый к NAS (служба UPS / NUT в UGOS):**
+
+1. Смонтируйте `/etc/nut` только для чтения и оставьте `network_mode: host`, чтобы `upsc` видел `127.0.0.1:3493`:
+
+```yaml
+    network_mode: host
+    volumes:
+      - /etc/nut:/host/etc/nut:ro
+```
+
+2. Проверьте внутри контейнера:
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.discovery[]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.status[ups0]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.charge[ups0]'
+```
+
+**Удалённый сервер NUT (на другом NAS или Raspberry Pi):**
+
+Монтировать `/etc/nut` не нужно. Передайте адрес удалённого сервера **вторым параметром через запятую** (символ `@` в ключах запрещён при `UnsafeUserParameters=0`):
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.discovery[192.168.1.50]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.status[ups0,192.168.1.50]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.charge[ups0,192.168.1.50]'
+```
+
+* Если `/etc/nut/ups.conf` не смонтирован или в нём нет секций `[ups]`, `ugos.ups.discovery[]` безопасно возвращает `[]`.
+* Если `upsd` отвечает `Error: Data stale` или `Connection refused`, элемент честно падает с `ERROR: ...` вместо фейковых `OL` / `100%`. Перед включением алертов проверьте драйвер USB/NUT на хосте.
+* Все ключи имеют префикс `ugos.ups.*`, поэтому не конфликтуют с готовыми шаблонами NUT.
+
+### Мониторинг Docker
+
+Смонтируйте сокет Docker только для чтения (при запуске без `root` под `USER 1997` дополнительно укажите `group_add: ["<docker_gid>"]`):
+
+```yaml
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+```
+
+Выберите нужный уровень детализации:
+
+| Вариант | Какие шаблоны привязать к хосту | Что получите | Входящий порт |
+| :--- | :--- | :--- | :--- |
+| **Только сводка (active)** | `UGREEN NAS UGOS Pro by Zabbix agent active` | `ugos.docker.ping`, `ugos.docker.containers.*` (running/stopped/paused/total), `ugos.docker.images.total`, триггер падения Docker, вкладка Docker | Не нужен |
+| **Полная статистика контейнеров (passive)** | `UGREEN NAS UGOS Pro by Zabbix agent` | Всё из официального `Docker by Zabbix agent 2` (CPU/RAM/состояние каждого контейнера) + все `ugos.*` метрики | Нужен (`10055`) |
+| **Active `ugos.*` + полная статистика контейнеров** | `UGREEN NAS UGOS Pro by Zabbix agent active` **+** `Docker by Zabbix agent 2` | Активные проверки `ugos.*` плюс статистика по каждому контейнеру из официального шаблона Docker, **без конфликтов ключей** | Нужен для passive Docker |
+
+Быстрая проверка внутри контейнера:
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t ugos.docker.ping
+docker exec zabbix-agent2 zabbix_agent2 -t docker.ping
+```
+
+* Активные шаблоны используют `Alias=ugos.docker.ping:docker.ping` и `Alias=ugos.docker.info:docker.info` в `ugos.conf` — перед импортом обновлённого active-шаблона убедитесь, что образ контейнера обновлён.
+* На новых ядрах UGOS (`6.18.x`) элементы `docker.kernel_mem.enabled` и `docker.kernel_mem_tcp.enabled` из официального `Docker by Zabbix agent 2` обычно становятся `Unsupported`, так как Docker не отдаёт `$.KernelMemory*` в `/info` JSON. Это ожидаемое поведение апстримного шаблона.
+
 ## В планах
 
 * При необходимости добавить отдельные дашборды в формате экспорта Zabbix `8.0`.

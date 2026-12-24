@@ -133,6 +133,97 @@ curl -fsSL https://raw.githubusercontent.com/MixasikM/zabbix-ugreen-nas/main/ins
 
 Supported flags: `--server`, `--server-active`, `--host`, `--version <6.0|7.0|7.4|8.0|latest>`, `--port`, `--btrfs-volume` (repeatable), `--psk-id`, `--psk-key`.
 
+## Monitoring Setup Examples
+
+### Volumes & Btrfs Error Monitoring
+
+1. List your Btrfs storage pools on the NAS (if you have SSH) or check your volume numbers in UGOS Storage Manager (`/volume1`, `/volume2`, ...):
+
+```bash
+awk '$3 == "btrfs" && $2 ~ /^\/volume[0-9]+$/ { print $1, $2 }' /proc/mounts
+```
+
+2. Add each volume read-only under `volumes:` in `docker-compose.yml` (or pass repeatable `--btrfs-volume /volume1 --btrfs-volume /volume2` to `install.sh`):
+
+```yaml
+    volumes:
+      - /volume1:/host/volume1:ro
+      - /volume2:/host/volume2:ro
+```
+
+3. Redeploy the project. The template runs `ugos.btrfs.discovery` (returns `[{"{#BTRFSVOL}": "/volume1"}, ...]`) and creates `ugos.btrfs.errors[{#BTRFSVOL}]` summing `btrfs device stats` counters (`0` = healthy; any non-zero count triggers an alert).
+
+Quick check inside the container:
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t ugos.btrfs.discovery
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.btrfs.errors[/volume1]'
+```
+
+* If a volume is not mounted into the container, discovery skips it instead of reporting fake `0` errors.
+* Calling `ugos.btrfs.errors[1]` (an old non-path argument) or pointing at an unmounted path returns `ERROR: ...` so Zabbix marks it `Unsupported`.
+
+### UPS Monitoring (NUT)
+
+**Local USB UPS connected to the NAS (via UGOS UPS / NUT service):**
+
+1. Mount `/etc/nut` read-only and keep `network_mode: host` so `upsc` can reach `127.0.0.1:3493`:
+
+```yaml
+    network_mode: host
+    volumes:
+      - /etc/nut:/host/etc/nut:ro
+```
+
+2. Verify inside the container:
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.discovery[]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.status[ups0]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.charge[ups0]'
+```
+
+**Remote NUT server (on another NAS or Raspberry Pi):**
+
+No `/etc/nut` mount is needed. Pass the remote host/IP as a **second comma-separated parameter** (Zabbix blocks `@` in item keys when `UnsafeUserParameters=0`):
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.discovery[192.168.1.50]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.status[ups0,192.168.1.50]'
+docker exec zabbix-agent2 zabbix_agent2 -t 'ugos.ups.charge[ups0,192.168.1.50]'
+```
+
+* If `/etc/nut/ups.conf` is not mounted or has no `[ups]` entries, `ugos.ups.discovery[]` safely returns `[]`.
+* If `upsd` reports `Error: Data stale` or `Connection refused`, the item fails loudly as `ERROR: ...` instead of returning a fake `OL` / `100%` value. Fix the USB/NUT driver on the host before enabling alerts.
+* All UPS keys use the `ugos.ups.*` prefix, so they do not conflict with official or community NUT templates.
+
+### Docker Monitoring
+
+Always mount the Docker socket read-only (and add `group_add: ["<docker_gid>"]` if running non-root `USER 1997`):
+
+```yaml
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+```
+
+Choose the monitoring depth you need:
+
+| Setup | Templates linked to the NAS host | What you get | Inbound port |
+| :--- | :--- | :--- | :--- |
+| **Summary only (active)** | `UGREEN NAS UGOS Pro by Zabbix agent active` | `ugos.docker.ping`, `ugos.docker.containers.*` (running/stopped/paused/total), `ugos.docker.images.total`, daemon-down trigger, Docker tab | Not required |
+| **Full per-container (passive)** | `UGREEN NAS UGOS Pro by Zabbix agent` | Everything from official `Docker by Zabbix agent 2` (per-container CPU/RAM/state discovery) + all `ugos.*` metrics | Required (`10055`) |
+| **Active `ugos.*` + full per-container Docker** | `UGREEN NAS UGOS Pro by Zabbix agent active` **+** `Docker by Zabbix agent 2` | Best of both: active `ugos.*` checks plus per-container stats from the official Docker template, **with zero key conflicts** | Required for passive Docker |
+
+Quick check inside the container:
+
+```bash
+docker exec zabbix-agent2 zabbix_agent2 -t ugos.docker.ping
+docker exec zabbix-agent2 zabbix_agent2 -t docker.ping
+```
+
+* The active templates use `Alias=ugos.docker.ping:docker.ping` and `Alias=ugos.docker.info:docker.info` in `ugos.conf`. Make sure your container image includes those lines before importing the updated active template.
+* When using `Docker by Zabbix agent 2` on newer UGOS kernels (`6.18.x`), `docker.kernel_mem.enabled` and `docker.kernel_mem_tcp.enabled` commonly turn `Unsupported` because Docker omits `$.KernelMemory*` from `/info` JSON. That is expected upstream template noise.
+
 ## Planned Updates
 
 * Add Zabbix `8.0`-specific standalone dashboard exports later if needed.
